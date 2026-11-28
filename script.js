@@ -1,5 +1,8 @@
 "use strict";
 
+// 00 / Import Three.js as an ES module. Modern Three.js requires named import.
+import * as THREE from "three";
+
 // 01 / Physical constants: exact SI definitions. Frequency controls use THz, not Hz.
 const LIGHT_SPEED = 299792458; // metres per second
 const PLANCK = 6.62607015e-34; // joule seconds
@@ -230,7 +233,8 @@ updatePauseButton();
 try {
   initScene();
 } catch (error) {
-  ui.fallback.textContent = "The 3D view could not start. Check your internet connection and WebGL support, then reload. Wave properties and controls are still available.";
+  ui.fallback.textContent = "The 3D view could not start. This may be due to WebGL unavailability, module loading issues, or browser support. Wave properties and calculations remain available. Check the browser console for details.";
   ui.pause.disabled = true;
-  console.warn("3D visualization unavailable:", error.message);
+  console.error("3D visualization unavailable:", error.message);
+  console.error("Full error:", error);
 }

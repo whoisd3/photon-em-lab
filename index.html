@@ -6,7 +6,15 @@
   <meta name="theme-color" content="#050810">
   <meta name="description" content="Explore an analytical electromagnetic wave with an interactive 3D laboratory.">
   <title>PHOTON — Electromagnetic Wave Laboratory</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
+  <!-- Import map for modern Three.js ES module. -->
+  <script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+  </script>
 </head>
 <body>
   <!-- HTML describes the content; CSS styles it and JavaScript connects these controls to the scene. -->
@@ -77,8 +85,7 @@
     </main>
     <footer><span><span class="brand-mark">✳</span> PHOTON <span class="footer-muted"> / &nbsp; A LABORATORY FOR CURIOUS MINDS</span></span><span>BUILT FOR LEARNING &nbsp; · &nbsp; <a href="docs/EXPERIMENTS.md">EXPERIMENTS ↗</a></span></footer>
   </div>
-  <!-- The pinned library must load before the application. No server or build step is required. -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
-  <script src="script.js"></script>
+  <!-- Load the application as an ES module. The import map resolves Three.js. -->
+  <script type="module" src="./script.js"></script>
 </body>
 </html>

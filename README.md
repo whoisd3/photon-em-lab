@@ -55,36 +55,57 @@ package installation is required. With the application files present, open
 python3 -m http.server 8000
 ```
 
-Then visit <http://localhost:8000/>. An internet connection is needed to load
-Three.js 0.160.0 from cdnjs:
+Then visit <http://localhost:8000/>. An internet connection is required to load
+Three.js from the CDN. The application uses a modern ES module import with an
+import map that resolves Three.js 0.160.0 from jsDelivr:
 
 ```html
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module" src="./script.js"></script>
 ```
 
-If the library cannot load, check your connection and any browser or network
-restrictions.
+If the visualization does not load, check your internet connection, browser
+support for ES modules and import maps, and any network or security restrictions.
 
 ## Use on CodePen
 
-1. Create a new Pen. Copy the contents *inside* the page's `<body>` into the
-   HTML panel, omitting the `<body>` tags themselves and any script tags
-   copied separately. Keep the visualization's element IDs and markup intact.
-2. Copy the application's CSS into the CSS panel, without `<style>` tags.
-3. Copy the application's JavaScript into the JS panel, without `<script>`
-   tags. If it is in a separate file, copy that file's contents.
-4. In Pen Settings → JavaScript, add this external script before the Pen's
-   JavaScript: `https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js`.
-   Save the settings and run the Pen. Do not include a second copy of the
-   library script in the HTML panel.
+The application uses modern JavaScript ES modules with an import map to resolve
+Three.js. When copying to CodePen, follow these steps:
+
+1. **HTML panel:**
+   - Copy the contents *inside* the `<body>` tags, omitting `<body>` and `</body>`.
+   - **Omit** the `<script type="importmap">` block and the `<script type="module">` tag.
+   - Keep all element IDs and markup intact.
+
+2. **CSS panel:**
+   - Copy the application's CSS without `<style>` tags.
+
+3. **JavaScript panel:**
+   - Copy the application's JavaScript, **omitting** the `import * as THREE from "three";` line at the top.
+   - In Pen Settings → JavaScript, add this external package **before** running the Pen:
+     - Use the **Add External Scripts/Pens** feature or the package search.
+     - Add `https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js` with the alias `three`.
+     - Alternatively, in CodePen's JavaScript settings, search for and add Three.js version 0.160.0.
+   - If your CodePen environment does not support import maps directly, use the global `THREE` variable
+     instead of `import * as THREE`, and adjust the script loading order accordingly.
+
+4. **Run the Pen:**
+   - Save settings and run. The Three.js library will be available as a global or via the import alias.
+   - If the visualization does not appear, check the browser console for errors related to Three.js or module loading.
 
 ## Publish with GitHub Pages
 
 Push the static application and documentation to a GitHub repository. In
 **Settings → Pages**, choose **Deploy from a branch**, select the branch and
 the root folder containing `index.html`, and save. GitHub displays the
-published URL after deployment. Three.js remains loaded from cdnjs, so visitors
-need access to that external script.
+published URL after deployment. Three.js is loaded from jsDelivr via the import
+map, so visitors need internet access to that CDN.
 
 ## Learn more
 
