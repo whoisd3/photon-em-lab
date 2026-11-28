@@ -5,6 +5,31 @@ light as an electromagnetic wave. It connects a moving picture with the
 mathematics of oscillations, wavelength, frequency, and the relationship
 between electric and magnetic fields.
 
+## Educational objectives
+
+After exploring the lab, learners should be able to:
+
+- Identify the perpendicular electric field, magnetic field, and propagation
+  directions of an ideal electromagnetic wave.
+- Explain the relationships among frequency, wavelength, period, and the
+  speed of light in vacuum.
+- Relate wave phase and amplitude to the shape of the fields, and calculate
+  photon energy from frequency.
+- Distinguish normalized visualization scales from physical measurements,
+  and recognize the limitations of an idealized analytical model.
+
+## Application features
+
+- An animated Three.js view of in-phase Eᵧ and Bᶻ waves traveling along +x.
+- Controls for frequency, relative amplitude, initial phase, animation speed,
+  and viewing angle, plus pause/resume and reset.
+- Toggles for the electric field, magnetic field, and decorative background
+  particles.
+- Calculated vacuum wavelength, photon energy, angular frequency, and
+  wavenumber, with explanatory equations and links to learning materials.
+- A static, responsive interface with labeled controls and a fallback message
+  if the 3D view cannot start.
+
 ## What you are seeing
 
 The idealized wave travels along the x-axis. Its electric field points in the
@@ -66,6 +91,19 @@ need access to that external script.
 - [Mathematics and physical interpretation](docs/MATHEMATICS.md)
 - [Learning guide](docs/LEARNING-GUIDE.md)
 - [Experiments and exercises](docs/EXPERIMENTS.md)
+
+## Future development roadmap
+
+These are possible directions for future contributions, not current
+capabilities or committed release dates:
+
+- Add more guided exercises and accessibility improvements.
+- Explore additional polarization states and comparisons between waves.
+- Introduce clearly labeled models for propagation through materials and
+  boundaries, with their assumptions and limitations documented.
+- Investigate separate numerical-simulation modules for more advanced topics,
+  with appropriate validation and without presenting the current illustration
+  as a Maxwell solver.
 
 ## Contributing
 
