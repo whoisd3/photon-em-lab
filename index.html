@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050810">
-  <meta name="description" content="Explore an analytical electromagnetic wave with an interactive 3D laboratory.">
-  <title>PHOTON — Electromagnetic Wave Laboratory</title>
+  <meta name="description" content="PHOTON v2.0 — An interactive multiscale electromagnetic research laboratory.">
+  <title>PHOTON v2.0 — Electromagnetic Research Laboratory</title>
   <link rel="stylesheet" href="./style.css">
   <!-- Import map for modern Three.js ES module. -->
   <script type="importmap">
@@ -20,72 +20,127 @@
   <!-- HTML describes the content; CSS styles it and JavaScript connects these controls to the scene. -->
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Photon laboratory home"><span class="brand-mark">✳</span><span>PHOTON <small> / WAVE LAB</small></span></a>
-      <div class="topbar-right"><span class="status-dot"></span> INTERACTIVE LABORATORY <span class="header-divider"></span> <a href="docs/LEARNING-GUIDE.md">LEARNING GUIDE ↗</a></div>
+      <a class="brand" href="#" aria-label="Photon laboratory home"><span class="brand-mark">✳</span><span>PHOTON <small id="topbar-lab"> / WAVE LAB</small></span></a>
+      <nav class="topbar-nav" aria-label="Laboratory sections">
+        <button class="nav-button" data-lab="wave-lab" aria-label="Wave Laboratory">Wave Lab</button>
+        <button class="nav-button" data-lab="particle-lab" aria-label="Particle Dynamics Lab">Particles</button>
+        <button class="nav-button" data-lab="reconnection-lab" aria-label="Magnetic Reconnection Lab">Reconnection</button>
+        <button class="nav-button" data-lab="symmetry-lab" aria-label="Symmetry and Complexity Lab">Symmetry</button>
+        <button class="nav-button" data-lab="mms-lab" aria-label="MMS Explorer">MMS</button>
+        <button class="nav-button" data-lab="notebook" aria-label="Research Notebook">Notebook</button>
+        <button class="nav-button" data-lab="references" aria-label="References and Mathematics">References</button>
+      </nav>
+      <div class="topbar-right"><span class="status-dot"></span> RESEARCH LABORATORY <span class="header-divider"></span> <a href="docs/LEARNING-GUIDE.md">GUIDE ↗</a></div>
     </header>
 
     <main>
-      <div class="intro">
-        <div><p class="eyebrow"><span>01</span> &nbsp; / &nbsp; THE ELECTROMAGNETIC SPECTRUM</p>
-          <h1>See the invisible<span>.</span></h1>
-          <p>Explore the relationship between electric and magnetic fields as light travels through space.</p>
+      <!-- Wave Laboratory (Active by default) -->
+      <div class="lab-container" id="lab-wave-lab">
+        <div class="intro">
+          <div><p class="eyebrow"><span>01</span> &nbsp; / &nbsp; THE ELECTROMAGNETIC SPECTRUM</p>
+            <h1>See the invisible<span>.</span></h1>
+            <p>Explore the relationship between electric and magnetic fields as light travels through space.</p>
+          </div>
+          <div class="intro-note"><span class="orbit-icon">◎</span><div>AN INTERACTIVE STUDY OF<br><strong>LIGHT IN MOTION</strong></div></div>
         </div>
-        <div class="intro-note"><span class="orbit-icon">◎</span><div>AN INTERACTIVE STUDY OF<br><strong>LIGHT IN MOTION</strong></div></div>
-      </div>
 
-      <div class="workspace">
-        <section class="visual-panel panel" aria-labelledby="visual-title">
-          <div class="panel-heading visual-heading">
-            <div><p class="section-kicker">FIGURE 01 <span>/</span> REAL-TIME SIMULATION</p><h2 id="visual-title">Electromagnetic wave</h2></div>
-            <span class="live-badge"><span></span> ANALYTICAL MODEL</span>
+        <div class="workspace">
+          <section class="visual-panel panel" aria-labelledby="visual-title">
+            <div class="panel-heading visual-heading">
+              <div><p class="section-kicker">FIGURE 01 <span>/</span> REAL-TIME SIMULATION</p><h2 id="visual-title">Electromagnetic wave</h2></div>
+              <span class="live-badge"><span></span> ANALYTICAL MODEL</span>
+            </div>
+            <!-- The canvas is inserted here by JavaScript. The message remains readable if initialization fails. -->
+            <div id="scene-container" class="scene-container" role="img" aria-label="Three-dimensional electromagnetic wave travelling along the positive X axis.">
+              <p id="fallback" class="fallback" role="status">Loading the 3D visualization…</p>
+              <div class="scene-top-label" aria-hidden="true">VACUUM <span> / </span> PLANE WAVE</div>
+              <div class="scene-axis-label" aria-hidden="true">PROPAGATION <span>→ +X</span></div>
+              <div class="scene-legend" aria-hidden="true"><span><i class="legend-line electric"></i> ELECTRIC FIELD <b>E</b></span><span><i class="legend-line magnetic"></i> MAGNETIC FIELD <b>B</b></span></div>
+            </div>
+            <div class="visual-footer"><span><span class="tiny-dot"></span> FIELDS OSCILLATE IN PHASE</span><span>DISPLAY AMPLITUDES NORMALIZED</span></div>
+          </section>
+
+          <aside class="controls-panel panel" aria-labelledby="controls-title">
+            <div class="panel-heading"><div><p class="section-kicker">CONFIGURATION <span>/</span> 01</p><h2 id="controls-title">Wave controls</h2></div><span class="control-icon" aria-hidden="true">⌁</span></div>
+            <div class="controls-content">
+              <!-- Labels associate every input with a name for screen readers, keyboards, and touch. -->
+              <div class="control"><div class="control-label"><label for="frequency">Frequency</label><output id="frequency-value" for="frequency"></output></div><input id="frequency" type="range" min="400" max="790" step="1" value="500"><div class="range-ends"><span>400 THz</span><span>790 THz</span></div></div>
+              <div class="control"><div class="control-label"><label for="amplitude">Relative amplitude</label><output id="amplitude-value" for="amplitude"></output></div><input id="amplitude" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
+              <div class="control"><div class="control-label"><label for="phase">Initial phase</label><output id="phase-value" for="phase"></output></div><input id="phase" type="range" min="0" max="360" step="1" value="0"><div class="range-ends"><span>0°</span><span>360°</span></div></div>
+              <div class="control"><div class="control-label"><label for="speed">Animation speed</label><output id="speed-value" for="speed"></output></div><input id="speed" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
+              <div class="control"><div class="control-label"><label for="camera">Viewing angle</label><output id="camera-value" for="camera"></output></div><input id="camera" type="range" min="0" max="360" step="1" value="35"><div class="range-ends"><span>0°</span><span>360°</span></div></div>
+              <div class="divider"></div>
+              <p class="section-kicker toggle-title">DISPLAY ELEMENTS</p>
+              <label class="toggle-row" for="show-electric"><span><i class="field-dot electric"></i> Electric field <small>E</small></span><input id="show-electric" type="checkbox" checked></label>
+              <label class="toggle-row" for="show-magnetic"><span><i class="field-dot magnetic"></i> Magnetic field <small>B</small></span><input id="show-magnetic" type="checkbox" checked></label>
+              <label class="toggle-row" for="show-particles"><span><i class="field-dot particles"></i> Background particles</span><input id="show-particles" type="checkbox" checked></label>
+              <div class="actions"><button id="pause" class="primary-button" type="button" aria-pressed="false">Ⅱ &nbsp; Pause</button><button id="reset" class="secondary-button" type="button">↺ &nbsp; Reset</button></div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="measurements" aria-labelledby="measurements-title">
+          <div class="section-header"><div><p class="section-kicker">THE NUMBERS <span>/</span> CALCULATED IN REAL TIME</p><h2 id="measurements-title">Wave properties</h2></div><p>Physical values calculated for a wave in vacuum.</p></div>
+          <div class="measurement-grid">
+            <article class="measurement-card panel"><p>WAVELENGTH <span>λ</span></p><div><strong id="wavelength">599.585</strong> <small>nm</small></div><p class="formula">λ = c / f</p></article>
+            <article class="measurement-card panel"><p>PHOTON ENERGY <span>E</span></p><div><strong id="energy">2.067834</strong> <small>eV</small></div><p class="formula">E = hf</p></article>
+            <article class="measurement-card panel"><p>ANGULAR FREQUENCY <span>ω</span></p><div><strong id="angular-frequency">3.142 × 10¹⁵</strong> <small>rad/s</small></div><p class="formula">ω = 2πf</p></article>
+            <article class="measurement-card panel"><p>WAVE NUMBER <span>k</span></p><div><strong id="wave-number">1.048 × 10⁷</strong> <small>rad/m</small></div><p class="formula">k = 2π / λ</p></article>
           </div>
-          <!-- The canvas is inserted here by JavaScript. The message remains readable if initialization fails. -->
-          <div id="scene-container" class="scene-container" role="img" aria-label="Three-dimensional electromagnetic wave travelling along the positive X axis.">
-            <p id="fallback" class="fallback" role="status">Loading the 3D visualization…</p>
-            <div class="scene-top-label" aria-hidden="true">VACUUM <span> / </span> PLANE WAVE</div>
-            <div class="scene-axis-label" aria-hidden="true">PROPAGATION <span>→ +X</span></div>
-            <div class="scene-legend" aria-hidden="true"><span><i class="legend-line electric"></i> ELECTRIC FIELD <b>E</b></span><span><i class="legend-line magnetic"></i> MAGNETIC FIELD <b>B</b></span></div>
-          </div>
-          <div class="visual-footer"><span><span class="tiny-dot"></span> FIELDS OSCILLATE IN PHASE</span><span>DISPLAY AMPLITUDES NORMALIZED</span></div>
         </section>
 
-        <aside class="controls-panel panel" aria-labelledby="controls-title">
-          <div class="panel-heading"><div><p class="section-kicker">CONFIGURATION <span>/</span> 01</p><h2 id="controls-title">Wave controls</h2></div><span class="control-icon" aria-hidden="true">⌁</span></div>
-          <div class="controls-content">
-            <!-- Labels associate every input with a name for screen readers, keyboards, and touch. -->
-            <div class="control"><div class="control-label"><label for="frequency">Frequency</label><output id="frequency-value" for="frequency"></output></div><input id="frequency" type="range" min="400" max="790" step="1" value="500"><div class="range-ends"><span>400 THz</span><span>790 THz</span></div></div>
-            <div class="control"><div class="control-label"><label for="amplitude">Relative amplitude</label><output id="amplitude-value" for="amplitude"></output></div><input id="amplitude" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
-            <div class="control"><div class="control-label"><label for="phase">Initial phase</label><output id="phase-value" for="phase"></output></div><input id="phase" type="range" min="0" max="360" step="1" value="0"><div class="range-ends"><span>0°</span><span>360°</span></div></div>
-            <div class="control"><div class="control-label"><label for="speed">Animation speed</label><output id="speed-value" for="speed"></output></div><input id="speed" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
-            <div class="control"><div class="control-label"><label for="camera">Viewing angle</label><output id="camera-value" for="camera"></output></div><input id="camera" type="range" min="0" max="360" step="1" value="35"><div class="range-ends"><span>0°</span><span>360°</span></div></div>
-            <div class="divider"></div>
-            <p class="section-kicker toggle-title">DISPLAY ELEMENTS</p>
-            <label class="toggle-row" for="show-electric"><span><i class="field-dot electric"></i> Electric field <small>E</small></span><input id="show-electric" type="checkbox" checked></label>
-            <label class="toggle-row" for="show-magnetic"><span><i class="field-dot magnetic"></i> Magnetic field <small>B</small></span><input id="show-magnetic" type="checkbox" checked></label>
-            <label class="toggle-row" for="show-particles"><span><i class="field-dot particles"></i> Background particles</span><input id="show-particles" type="checkbox" checked></label>
-            <div class="actions"><button id="pause" class="primary-button" type="button" aria-pressed="false">Ⅱ &nbsp; Pause</button><button id="reset" class="secondary-button" type="button">↺ &nbsp; Reset</button></div>
-          </div>
-        </aside>
+        <section class="explanation panel" aria-labelledby="explanation-title">
+          <div class="explanation-intro"><p class="section-kicker">UNDER THE HOOD <span>/</span> THE PHYSICS</p><h2 id="explanation-title">Two fields. One wave.</h2><p>A changing electric field and magnetic field travel together, perpendicular to each other and to the direction of propagation.</p><a href="docs/MATHEMATICS.md">EXPLORE THE MATHEMATICS <span>↗</span></a></div>
+          <div class="equations"><div><span class="equation-tag electric-text">ELECTRIC FIELD</span><p>E<sub>y</sub>(x,t) = E<sub>0</sub> sin(kx − ωt + φ)</p></div><div><span class="equation-tag magnetic-text">MAGNETIC FIELD</span><p>B<sub>z</sub>(x,t) = (E<sub>0</sub>/c) sin(kx − ωt + φ)</p></div><p class="equation-note">The fields have different physical units and magnitudes. Their visual heights are independently normalized for clarity; particles are decorative, not photon trajectories. This is an analytical plane wave, not a numerical PDE solver.</p></div>
+        </section>
       </div>
 
-      <section class="measurements" aria-labelledby="measurements-title">
-        <div class="section-header"><div><p class="section-kicker">THE NUMBERS <span>/</span> CALCULATED IN REAL TIME</p><h2 id="measurements-title">Wave properties</h2></div><p>Physical values calculated for a wave in vacuum.</p></div>
-        <div class="measurement-grid">
-          <article class="measurement-card panel"><p>WAVELENGTH <span>λ</span></p><div><strong id="wavelength">599.585</strong> <small>nm</small></div><p class="formula">λ = c / f</p></article>
-          <article class="measurement-card panel"><p>PHOTON ENERGY <span>E</span></p><div><strong id="energy">2.067834</strong> <small>eV</small></div><p class="formula">E = hf</p></article>
-          <article class="measurement-card panel"><p>ANGULAR FREQUENCY <span>ω</span></p><div><strong id="angular-frequency">3.142 × 10¹⁵</strong> <small>rad/s</small></div><p class="formula">ω = 2πf</p></article>
-          <article class="measurement-card panel"><p>WAVE NUMBER <span>k</span></p><div><strong id="wave-number">1.048 × 10⁷</strong> <small>rad/m</small></div><p class="formula">k = 2π / λ</p></article>
+      <!-- Placeholder containers for other laboratories (will be populated as priorities are implemented) -->
+      <div class="lab-container hidden" id="lab-particle-lab">
+        <div class="placeholder-lab">
+          <h2>Particle Dynamics Laboratory</h2>
+          <p>Coming in Priority 2: Charged particle integration, Boris algorithm, gyromotion visualization.</p>
         </div>
-      </section>
+      </div>
 
-      <section class="explanation panel" aria-labelledby="explanation-title">
-        <div class="explanation-intro"><p class="section-kicker">UNDER THE HOOD <span>/</span> THE PHYSICS</p><h2 id="explanation-title">Two fields. One wave.</h2><p>A changing electric field and magnetic field travel together, perpendicular to each other and to the direction of propagation.</p><a href="docs/MATHEMATICS.md">EXPLORE THE MATHEMATICS <span>↗</span></a></div>
-        <div class="equations"><div><span class="equation-tag electric-text">ELECTRIC FIELD</span><p>E<sub>y</sub>(x,t) = E<sub>0</sub> sin(kx − ωt + φ)</p></div><div><span class="equation-tag magnetic-text">MAGNETIC FIELD</span><p>B<sub>z</sub>(x,t) = (E<sub>0</sub>/c) sin(kx − ωt + φ)</p></div><p class="equation-note">The fields have different physical units and magnitudes. Their visual heights are independently normalized for clarity; particles are decorative, not photon trajectories. This is an analytical plane wave, not a numerical PDE solver.</p></div>
-      </section>
+      <div class="lab-container hidden" id="lab-reconnection-lab">
+        <div class="placeholder-lab">
+          <h2>Magnetic Reconnection Laboratory</h2>
+          <p>Coming in Priority 2: Opposing magnetic fields, X-point topology, particle acceleration.</p>
+        </div>
+      </div>
+
+      <div class="lab-container hidden" id="lab-symmetry-lab">
+        <div class="placeholder-lab">
+          <h2>Symmetry & Mathematical Complexity Laboratory</h2>
+          <p>Coming in Priority 3: Symmetric/asymmetric configurations, perturbations, model comparison.</p>
+        </div>
+      </div>
+
+      <div class="lab-container hidden" id="lab-mms-lab">
+        <div class="placeholder-lab">
+          <h2>MMS Spacecraft Explorer</h2>
+          <p>Coming in Priority 4: Magnetic reconnection scaling, MMS orbit simulation.</p>
+        </div>
+      </div>
+
+      <div class="lab-container hidden" id="lab-notebook">
+        <div class="placeholder-lab">
+          <h2>Research Notebook</h2>
+          <p>Coming in Priority 5: Local research notes, experiment capture, export functionality.</p>
+        </div>
+      </div>
+
+      <div class="lab-container hidden" id="lab-references">
+        <div class="placeholder-lab">
+          <h2>References & Mathematics</h2>
+          <p>Coming in Priority 6: Scientific references, detailed mathematical derivations, resources.</p>
+        </div>
+      </div>
     </main>
     <footer><span><span class="brand-mark">✳</span> PHOTON <span class="footer-muted"> / &nbsp; A LABORATORY FOR CURIOUS MINDS</span></span><span>BUILT FOR LEARNING &nbsp; · &nbsp; <a href="docs/EXPERIMENTS.md">EXPERIMENTS ↗</a></span></footer>
   </div>
   <!-- Load the application as an ES module. The import map resolves Three.js. -->
-  <script type="module" src="./script.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

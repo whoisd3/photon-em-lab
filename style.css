@@ -18,7 +18,16 @@ a:hover { color: var(--electric); }
 button, input { font: inherit; }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--electric); outline-offset: 4px; }
 .app-shell { max-width: 1680px; margin: auto; padding: 0 5%; }
-.topbar { height: 75px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1b2939; }
+.topbar { height: 75px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid #1b2939; }
+.topbar-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nav-button { background: transparent; border: 1px solid var(--border); color: var(--secondary); font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 8px 12px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
+.nav-button:hover { border-color: var(--electric); color: var(--text); }
+.nav-button.active { background: var(--electric); color: #061421; border-color: var(--electric); }
+.lab-container { display: block; }
+.lab-container.hidden { display: none; }
+.placeholder-lab { padding: 60px 24px; text-align: center; color: var(--secondary); }
+.placeholder-lab h2 { color: var(--text); margin-bottom: 12px; }
+
 .brand { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 800; letter-spacing: .13em; }
 .brand-mark { color: var(--electric); font-size: 27px; line-height: 1; }
 .brand small { color: var(--secondary); font-size: 10px; font-weight: 600; letter-spacing: .12em; }
@@ -104,5 +113,6 @@ footer .brand-mark { font-size: 16px; vertical-align: middle; }
 .footer-muted { color: #657b93; }
 /* The layout changes at smaller widths; controls remain native keyboard- and touch-operable. */
 @media (max-width: 1000px) { .workspace { grid-template-columns: minmax(0, 1fr) 285px; } .measurement-grid { grid-template-columns: repeat(2, 1fr); } .equations { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .app-shell { padding: 0 16px; } .topbar { height: 65px; } .topbar-right { display: none; } .intro { padding: 35px 0 25px; } .intro-note { display: none; } .workspace { grid-template-columns: 1fr; } .scene-container { height: 360px; } .visual-footer { flex-wrap: wrap; } .measurements { padding-top: 35px; } .section-header { align-items: start; flex-direction: column; gap: 8px; } .explanation { grid-template-columns: 1fr; gap: 25px; padding: 24px; } .equations { border-left: 0; border-top: 1px solid var(--border); padding: 23px 0 0; } footer { flex-wrap: wrap; } }
-@media (max-width: 380px) { .live-badge { display: none; } .scene-legend { flex-direction: column; gap: 7px; } .measurement-card { padding: 15px; } .measurement-card strong { font-size: 18px; } }
+@media (max-width: 700px) { .app-shell { padding: 0 16px; } .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 12px; } .topbar-nav { flex: 1 1 100%; } .nav-button { flex: 1 1 calc(50% - 4px); } .topbar-right { display: none; } .intro { padding: 35px 0 25px; } .intro-note { display: none; } .workspace { grid-template-columns: 1fr; } .scene-container { height: 360px; } .visual-footer { flex-wrap: wrap; } .measurements { padding-top: 35px; } .section-header { align-items: start; flex-direction: column; gap: 8px; } .explanation { grid-template-columns: 1fr; gap: 25px; padding: 24px; } .equations { border-left: 0; border-top: 1px solid var(--border); padding: 23px 0 0; } footer { flex-wrap: wrap; } }
+@media (max-width: 380px) { .live-badge { display: none; } .scene-legend { flex-direction: column; gap: 7px; } .measurement-card { padding: 15px; } .measurement-card strong { font-size: 18px; } .nav-button { flex: 1 1 calc(33.333% - 6px); font-size: 9px; padding: 6px 8px; } }
+

@@ -1,0 +1,132 @@
+/**
+ * PHOTON v2.0 Application Entry Point
+ * 
+ * Initializes the core application, registers laboratories, and handles navigation.
+ * This module bridges the HTML UI with the ES module system.
+ */
+
+import PhotonApp from "./src/core/app.js";
+import WaveLaboratory from "./src/labs/wave-lab.js";
+
+/**
+ * Main application initialization
+ */
+async function initializeApplication() {
+  try {
+    // Create the main application instance
+    const app = new PhotonApp("#scene-container");
+
+    // Register the wave laboratory (Priority 1, already implemented)
+    app.registerLaboratory("wave-lab", WaveLaboratory);
+
+    // Register placeholder labs (will be populated in later priorities)
+    // Priority 2 labs will be added when implemented
+    // Priority 3+ labs will be added when implemented
+
+    // Initialize with the wave laboratory
+    await app.switchLaboratory("wave-lab");
+
+    // Wire up navigation buttons
+    setupNavigation(app);
+
+    // Wire up global UI controls
+    setupGlobalControls(app);
+
+    // Hide the fallback message
+    const fallback = document.getElementById("fallback");
+    if (fallback) {
+      fallback.hidden = true;
+    }
+
+    console.log("PHOTON v2.0 Application initialized successfully");
+  } catch (error) {
+    console.error("Failed to initialize PHOTON application:", error);
+    const fallback = document.getElementById("fallback");
+    if (fallback) {
+      fallback.textContent =
+        "Failed to load the 3D visualization. Check the browser console for details.";
+    }
+  }
+}
+
+/**
+ * Set up laboratory navigation
+ */
+function setupNavigation(app) {
+  const navButtons = document.querySelectorAll(".nav-button");
+
+  navButtons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const labId = button.dataset.lab;
+
+      // Update active button state
+      navButtons.forEach((btn) => btn.classList.remove("active"));
+      button.classList.add("active");
+
+      // Hide all lab containers and show the selected one
+      document.querySelectorAll(".lab-container").forEach((container) => {
+        container.classList.add("hidden");
+      });
+      const labContainer = document.getElementById(`lab-${labId}`);
+      if (labContainer) {
+        labContainer.classList.remove("hidden");
+      }
+
+      // Update topbar title
+      const topbarLab = document.getElementById("topbar-lab");
+      if (topbarLab) {
+        const labName = button.getAttribute("aria-label") || "Lab";
+        topbarLab.textContent = ` / ${labName.toUpperCase()}`;
+      }
+
+      // Switch the laboratory
+      await app.switchLaboratory(labId);
+    });
+  });
+
+  // Activate the wave lab by default
+  const waveLabButton = document.querySelector('[data-lab="wave-lab"]');
+  if (waveLabButton) {
+    waveLabButton.classList.add("active");
+  }
+}
+
+/**
+ * Set up global UI controls
+ */
+function setupGlobalControls(app) {
+  // Pause/Resume button
+  const pauseButton = document.getElementById("pause");
+  if (pauseButton) {
+    pauseButton.addEventListener("click", () => {
+      if (app.animationLoop.getPaused()) {
+        app.resume();
+        pauseButton.setAttribute("aria-pressed", "false");
+        pauseButton.textContent = "Ⅱ  Pause";
+      } else {
+        app.pause();
+        pauseButton.setAttribute("aria-pressed", "true");
+        pauseButton.textContent = "▶  Resume";
+      }
+    });
+  }
+
+  // Reset button
+  const resetButton = document.getElementById("reset");
+  if (resetButton) {
+    resetButton.addEventListener("click", () => {
+      app.reset();
+    });
+  }
+}
+
+/**
+ * Initialize when DOM is ready
+ */
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeApplication);
+} else {
+  initializeApplication();
+}
+
+export { initializeApplication };
