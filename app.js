@@ -23,15 +23,16 @@ async function initializeApplication() {
     const app = new PhotonApp("#scene-container");
 
     // Register laboratories (Priority 1-5)
-    app.registerLaboratory("wave-lab", WaveLaboratory);
-    app.registerLaboratory("particle-lab", ParticleDynamicsLaboratory);
-    app.registerLaboratory("reconnection-lab", MagneticReconnectionLaboratory);
-    app.registerLaboratory("symmetry-lab", SymmetryAndComplexityLaboratory);
-    app.registerLaboratory("mms-lab", MMSExplorerLaboratory);
-    app.registerLaboratory("notebook", ResearchNotebookLaboratory);
+    // Labs are classes, so instantiate them
+    app.registerLaboratory("wave-lab", new WaveLaboratory());
+    app.registerLaboratory("particle-lab", new ParticleDynamicsLaboratory());
+    app.registerLaboratory("reconnection-lab", new MagneticReconnectionLaboratory());
+    app.registerLaboratory("symmetry-lab", new SymmetryAndComplexityLaboratory());
+    app.registerLaboratory("mms-lab", new MMSExplorerLaboratory());
+    app.registerLaboratory("notebook", new ResearchNotebookLaboratory());
 
     // Register Priority 6: References & Mathematics
-    app.registerLaboratory("references", ReferencesAndMathematicsLaboratory);
+    app.registerLaboratory("references", new ReferencesAndMathematicsLaboratory());
 
     // Initialize with the wave laboratory
     await app.switchLaboratory("wave-lab");
