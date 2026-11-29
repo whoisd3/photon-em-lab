@@ -10,6 +10,7 @@ import WaveLaboratory from "./src/labs/wave-lab.js";
 import ParticleDynamicsLaboratory from "./src/labs/particle-lab.js";
 import MagneticReconnectionLaboratory from "./src/labs/reconnection-lab.js";
 import SymmetryAndComplexityLaboratory from "./src/labs/symmetry-lab.js";
+import MMSExplorerLaboratory from "./src/labs/mms-lab.js";
 
 /**
  * Main application initialization
@@ -19,14 +20,16 @@ async function initializeApplication() {
     // Create the main application instance
     const app = new PhotonApp("#scene-container");
 
-    // Register laboratories
+    // Register laboratories (Priority 1-4)
     app.registerLaboratory("wave-lab", WaveLaboratory);
     app.registerLaboratory("particle-lab", ParticleDynamicsLaboratory);
     app.registerLaboratory("reconnection-lab", MagneticReconnectionLaboratory);
     app.registerLaboratory("symmetry-lab", SymmetryAndComplexityLaboratory);
+    app.registerLaboratory("mms-lab", MMSExplorerLaboratory);
 
     // Register placeholder labs (will be populated in later priorities)
-    // Priority 4+ labs will be added when implemented
+    // Priority 5: Research Notebook
+    // Priority 6: References & Mathematics
 
     // Initialize with the wave laboratory
     await app.switchLaboratory("wave-lab");
