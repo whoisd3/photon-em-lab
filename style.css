@@ -108,6 +108,23 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .magnetic-text { color: var(--magnetic); }
 .equations div p { font-family: Georgia, serif; font-size: 16px; line-height: 1.5; margin: 12px 0 0; }
 .equation-note { grid-column: 1 / -1; color: var(--secondary); font-size: 11px; line-height: 1.6; margin: 0; }
+.text-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.panel-content { padding: 24px; color: var(--text); }
+.notebook-section, .references-section { margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+.notebook-section:last-child, .references-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.notebook-section h3, .references-section h3 { color: var(--electric); font-size: 14px; font-weight: 700; letter-spacing: .05em; margin: 0 0 14px; }
+.stats-display { color: var(--secondary); line-height: 1.6; margin: 0; font-size: 13px; }
+.notebook-controls, .references-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.control-button { background: #172433; color: var(--text); border: 1px solid #2b3c50; padding: 10px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.control-button:hover { background: #1f2d3f; border-color: var(--electric); color: var(--electric); }
+.control-button:active { background: var(--electric); color: #061421; border-color: var(--electric); }
+.entries-container, .questions-container, .sections-container, .bibliography-container { display: grid; gap: 12px; }
+.entry-item, .question-item, .section-item, .bibliography-item { padding: 14px; background: #0a111a; border: 1px solid #1b2939; border-radius: 5px; }
+.entry-item h4, .question-item h4, .section-item h4 { color: var(--text); font-size: 13px; font-weight: 700; margin: 0 0 8px; }
+.entry-item p, .question-item p, .section-item p, .bibliography-item p { color: var(--secondary); font-size: 12px; margin: 0 0 8px; line-height: 1.5; }
+.entry-item p:last-child, .question-item p:last-child, .section-item p:last-child, .bibliography-item p:last-child { margin-bottom: 0; }
+.entry-meta { color: #738ba5; font-size: 10px; letter-spacing: .05em; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1b2939; }
+.text-muted { color: var(--secondary); font-style: italic; }
 footer { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 32px 0; color: #a6b8ca; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 footer .brand-mark { font-size: 16px; vertical-align: middle; }
 .footer-muted { color: #657b93; }

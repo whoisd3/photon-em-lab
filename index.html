@@ -125,16 +125,89 @@
       </div>
 
       <div class="lab-container hidden" id="lab-notebook">
-        <div class="placeholder-lab">
-          <h2>Research Notebook</h2>
-          <p>Coming in Priority 5: Local research notes, experiment capture, export functionality.</p>
+        <div class="intro">
+          <div><p class="eyebrow"><span>06</span> &nbsp; / &nbsp; RESEARCH INFRASTRUCTURE</p>
+            <h1>Your research journal<span>.</span></h1>
+            <p>Record hypotheses, observations, and findings. Capture experiment states and export your data.</p>
+          </div>
+          <div class="intro-note"><span class="orbit-icon">◎</span><div>LOCAL BROWSER STORAGE<br><strong>NO SERVER REQUIRED</strong></div></div>
+        </div>
+
+        <div class="workspace">
+          <section class="text-panel panel" aria-labelledby="notebook-title">
+            <div class="panel-heading">
+              <div><p class="section-kicker">RESEARCH NOTEBOOK</p><h2 id="notebook-title">Your Research Journal</h2></div>
+            </div>
+            <div class="panel-content">
+              <div id="notebook-overview" class="notebook-section">
+                <h3>Notebook Overview</h3>
+                <p id="notebook-stats" class="stats-display">Loading notebook data...</p>
+                
+                <div class="notebook-controls">
+                  <button id="btn-add-entry" class="control-button">+ Add Entry</button>
+                  <button id="btn-capture-experiment" class="control-button">📊 Capture Experiment</button>
+                  <button id="btn-export-notebook" class="control-button">⬇ Export Data</button>
+                </div>
+              </div>
+
+              <div id="notebook-entries" class="notebook-section hidden">
+                <h3>Entries and Findings</h3>
+                <div id="entries-list" class="entries-container">
+                  <p class="text-muted">No entries yet. Create your first entry to get started.</p>
+                </div>
+              </div>
+
+              <div id="notebook-research-questions" class="notebook-section">
+                <h3>Research Questions</h3>
+                <div id="research-questions-list" class="questions-container">
+                  <p class="text-muted">Loading research questions...</p>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
       <div class="lab-container hidden" id="lab-references">
-        <div class="placeholder-lab">
-          <h2>References & Mathematics</h2>
-          <p>Coming in Priority 6: Scientific references, detailed mathematical derivations, resources.</p>
+        <div class="intro">
+          <div><p class="eyebrow"><span>07</span> &nbsp; / &nbsp; DOCUMENTATION</p>
+            <h1>References and mathematics<span>.</span></h1>
+            <p>Scientific sources, mathematical foundations, and derivations for every concept in PHOTON v2.0.</p>
+          </div>
+          <div class="intro-note"><span class="orbit-icon">◎</span><div>EDUCATIONAL RESOURCES<br><strong>LEARN THE PHYSICS</strong></div></div>
+        </div>
+
+        <div class="workspace">
+          <section class="text-panel panel" aria-labelledby="references-title">
+            <div class="panel-heading">
+              <div><p class="section-kicker">REFERENCES & MATHEMATICS</p><h2 id="references-title">Scientific Foundations</h2></div>
+            </div>
+            <div class="panel-content">
+              <div id="references-overview" class="references-section">
+                <h3>Documentation Index</h3>
+                <div id="sections-list" class="sections-container">
+                  <p class="text-muted">Loading documentation sections...</p>
+                </div>
+              </div>
+
+              <div id="references-bibliography" class="references-section hidden">
+                <h3>Bibliography</h3>
+                <div id="bibliography-content" class="bibliography-container">
+                  <p class="text-muted">Loading bibliography...</p>
+                </div>
+              </div>
+
+              <div id="references-statistics" class="references-section">
+                <h3>Reference Statistics</h3>
+                <p id="reference-stats" class="stats-display">Loading reference data...</p>
+              </div>
+
+              <div class="references-controls">
+                <button id="btn-view-all-sections" class="control-button">📖 View All Sections</button>
+                <button id="btn-export-bibliography" class="control-button">⬇ Export Bibliography</button>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>

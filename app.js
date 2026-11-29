@@ -12,6 +12,7 @@ import MagneticReconnectionLaboratory from "./src/labs/reconnection-lab.js";
 import SymmetryAndComplexityLaboratory from "./src/labs/symmetry-lab.js";
 import MMSExplorerLaboratory from "./src/labs/mms-lab.js";
 import ResearchNotebookLaboratory from "./src/labs/notebook-lab.js";
+import ReferencesAndMathematicsLaboratory from "./src/labs/references-lab.js";
 
 /**
  * Main application initialization
@@ -29,8 +30,8 @@ async function initializeApplication() {
     app.registerLaboratory("mms-lab", MMSExplorerLaboratory);
     app.registerLaboratory("notebook", ResearchNotebookLaboratory);
 
-    // Register placeholder labs
-    // Priority 6: References & Mathematics
+    // Register Priority 6: References & Mathematics
+    app.registerLaboratory("references", ReferencesAndMathematicsLaboratory);
 
     // Initialize with the wave laboratory
     await app.switchLaboratory("wave-lab");

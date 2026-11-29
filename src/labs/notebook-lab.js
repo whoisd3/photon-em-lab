@@ -33,9 +33,7 @@ class ResearchNotebookLaboratory {
 
     // Initialize UI
     this.setupUI();
-
-    // Hide 3D scene for this lab (replace with text content)
-    this.showNotebookInterface();
+    this.updateNotebookDisplay();
 
     console.log("Research Notebook Laboratory initialized");
   }
@@ -44,24 +42,142 @@ class ResearchNotebookLaboratory {
    * Set up HTML UI controls
    */
   setupUI() {
-    // Create notebook UI container
-    const container = this.sceneManager.container;
-    if (!container) return;
+    // Wire up notebook control buttons
+    const btnAddEntry = document.getElementById("btn-add-entry");
+    if (btnAddEntry) {
+      btnAddEntry.addEventListener("click", () => this.showAddEntryDialog());
+    }
 
-    // Note: In a full implementation, this would create an overlay UI
-    // For now, we'll use console and browser storage
-    console.log(
-      "Research Notebook ready. Use notebook.addEntry() to add notes."
-    );
-    console.log("Use notebook.captureExperiment() to save experiment states.");
+    const btnCaptureExperiment = document.getElementById("btn-capture-experiment");
+    if (btnCaptureExperiment) {
+      btnCaptureExperiment.addEventListener("click", () => this.captureCurrentExperiment());
+    }
+
+    const btnExportNotebook = document.getElementById("btn-export-notebook");
+    if (btnExportNotebook) {
+      btnExportNotebook.addEventListener("click", () => this.exportNotebookData());
+    }
+
+    console.log("Research Notebook UI ready");
   }
 
   /**
-   * Show the notebook interface
+   * Update notebook display with current data
    */
-  showNotebookInterface() {
-    // Replace 3D scene with notebook UI
-    // This would typically hide the Three.js canvas and show a form interface
+  updateNotebookDisplay() {
+    // Update statistics
+    const statsDiv = document.getElementById("notebook-stats");
+    if (statsDiv) {
+      const stats = this.getNotebookStats();
+      statsDiv.innerHTML = `
+        <strong>Your research progress:</strong><br>
+        • ${stats.entries} entries • ${stats.breakdown.hypotheses} hypotheses • ${stats.breakdown.observations} observations<br>
+        • ${stats.breakdown.findings} findings • ${stats.experiments} experiments captured<br>
+        • ${stats.references} references • ${(stats.storage.used / 1024).toFixed(1)} KB storage used
+      `;
+    }
+
+    // Update research questions
+    const questionsDiv = document.getElementById("research-questions-list");
+    if (questionsDiv) {
+      const questions = this.getResearchQuestions();
+      questionsDiv.innerHTML = questions.map((q) => `
+        <div class="question-item">
+          <h4>${q.question}</h4>
+          <p>${q.description}</p>
+          <div class="entry-meta">Labs: ${q.relatedLabs.map((l) => l.replace("-", " ")).join(", ")}</div>
+        </div>
+      `).join("");
+    }
+  }
+
+  /**
+   * Show dialog to add a new entry (console for now)
+   */
+  showAddEntryDialog() {
+    const entryType = prompt("Entry type (hypothesis/observation/calculation/finding):", "observation");
+    if (!entryType) return;
+
+    const title = prompt("Entry title:", "");
+    if (!title) return;
+
+    const content = prompt("Entry content:", "");
+    if (!content) return;
+
+    this.notebook.addEntry({
+      title,
+      type: entryType,
+      content,
+      laboratory: "notebook",
+      timestamp: new Date().toISOString(),
+    });
+
+    alert("Entry saved to your research notebook!");
+    this.updateNotebookDisplay();
+  }
+
+  /**
+   * Capture current experiment state
+   */
+  captureCurrentExperiment() {
+    const title = prompt("Experiment title:", "");
+    if (!title) return;
+
+    // Capture current state from active lab
+    const parameters = {
+      timestamp: new Date().toISOString(),
+      userAgent: navigator.userAgent,
+      viewport: {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      },
+    };
+
+    this.notebook.captureExperiment({
+      title,
+      laboratory: this.state.currentLab || "notebook",
+      parameters,
+      results: { captured: true, time: new Date().toISOString() },
+      observations: "Experiment state captured from active laboratory",
+    });
+
+    alert("Experiment state captured!");
+    this.updateNotebookDisplay();
+  }
+
+  /**
+   * Export notebook data
+   */
+  exportNotebookData() {
+    const format = prompt("Export format (json/csv/markdown):", "json");
+    if (!format) return;
+
+    const data = this.exportResearchData(format);
+
+    if (format === "json") {
+      const json = JSON.stringify(data, null, 2);
+      this.downloadFile(json, "photon-notebook.json", "application/json");
+    } else if (format === "csv") {
+      const csv = data.entries || "No CSV data available";
+      this.downloadFile(csv, "photon-notebook.csv", "text/csv");
+    } else if (format === "markdown") {
+      this.downloadFile(data, "photon-notebook.md", "text/markdown");
+    }
+  }
+
+  /**
+   * Download data as file
+   */
+  downloadFile(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   /**
