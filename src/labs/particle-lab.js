@@ -70,10 +70,11 @@ class ParticleDynamicsLaboratory {
     this.createParticleSystem();
 
     // Set up UI controls
-    this.setupControls();
-
     // Set up field configuration
     this.configureFields();
+
+    // Set up UI controls
+    this.setupControls();
 
     // Register animation callback
     this.animationLoop.registerUpdateCallback(
@@ -142,7 +143,7 @@ class ParticleDynamicsLaboratory {
 
     // Optional: particle trails
     this.trailGeometry = new THREE.BufferGeometry();
-    const trailPositions = new Float32Array(particleCount * 100 * 3); // Max 100 points per trail
+    const trailPositions = new Float32Array(particleCount * 99 * 2 * 3);
     this.trailGeometry.setAttribute(
       "position",
       new THREE.BufferAttribute(trailPositions, 3)
@@ -154,6 +155,7 @@ class ParticleDynamicsLaboratory {
       linewidth: 1,
     });
     this.trailMesh = new THREE.LineSegments(this.trailGeometry, trailMaterial);
+    this.trailMesh.visible = document.getElementById("particle-trails")?.checked || false;
     this.sceneManager.registerObject("particle-trails", this.trailMesh);
   }
 
@@ -214,12 +216,12 @@ class ParticleDynamicsLaboratory {
     // Default: uniform magnetic field in Z, uniform electric field in Y
     this.bFieldFunction = AnalyticalFieldProvider.uniformMagneticField(
       new THREE.Vector3(0, 0, 1),
-      0.001 // Tesla
+      Number(document.getElementById("particle-b-field")?.value ?? 1) * 1e-3
     );
 
     this.eFieldFunction = AnalyticalFieldProvider.uniformElectricField(
       new THREE.Vector3(0, 1, 0),
-      1e3 // V/m
+      Number(document.getElementById("particle-e-field")?.value ?? 1000)
     );
   }
 
@@ -227,8 +229,56 @@ class ParticleDynamicsLaboratory {
    * Set up HTML controls
    */
   setupControls() {
-    // Will be populated with UI controls in later iteration
-    // For now, provide programmatic access to key parameters
+    if (this.controlsInitialized) return;
+    this.controlsInitialized = true;
+    const densityInput = document.getElementById("particle-density");
+    const densityOutput = document.getElementById("particle-density-value");
+    if (densityInput) {
+      densityInput.addEventListener("input", () => {
+        const density = Number(densityInput.value);
+        this.state.updateVisualization({ particleDensity: density });
+        if (densityOutput) densityOutput.textContent = String(density);
+        this.reset();
+      });
+    }
+
+    const resetButton = document.getElementById("particle-reset");
+    if (resetButton) {
+      resetButton.addEventListener("click", () => this.reset());
+    }
+
+    const eFieldInput = document.getElementById("particle-e-field");
+    const eFieldOutput = document.getElementById("particle-e-field-value");
+    if (eFieldInput) {
+      eFieldInput.addEventListener("input", () => {
+        const magnitude = Number(eFieldInput.value);
+        if (eFieldOutput) eFieldOutput.textContent = `${magnitude.toFixed(0)} V/m`;
+        this.eFieldFunction = AnalyticalFieldProvider.uniformElectricField(
+          new THREE.Vector3(0, 1, 0),
+          magnitude
+        );
+      });
+    }
+
+    const bFieldInput = document.getElementById("particle-b-field");
+    const bFieldOutput = document.getElementById("particle-b-field-value");
+    if (bFieldInput) {
+      bFieldInput.addEventListener("input", () => {
+        const magnitudeMillitesla = Number(bFieldInput.value);
+        if (bFieldOutput) bFieldOutput.textContent = `${magnitudeMillitesla.toFixed(1)} mT`;
+        this.bFieldFunction = AnalyticalFieldProvider.uniformMagneticField(
+          new THREE.Vector3(0, 0, 1),
+          magnitudeMillitesla * 1e-3
+        );
+      });
+    }
+
+    const trailsInput = document.getElementById("particle-trails");
+    if (trailsInput) {
+      trailsInput.addEventListener("change", () => {
+        if (this.trailMesh) this.trailMesh.visible = trailsInput.checked;
+      });
+    }
   }
 
   /**
@@ -301,8 +351,25 @@ class ParticleDynamicsLaboratory {
 
     this.particleGeometry.attributes.position.needsUpdate = true;
 
-    // Update trails (simplified for now)
-    // Full trail visualization would require dynamic geometry updates
+    if (this.trailMesh.visible) {
+      const trailPositions = this.trailGeometry.attributes.position.array;
+      trailPositions.fill(0);
+      let index = 0;
+      for (const particle of this.particles) {
+        for (let i = 1; i < particle.trail.length; i++) {
+          const previous = particle.trail[i - 1];
+          const current = particle.trail[i];
+          trailPositions[index++] = previous.x;
+          trailPositions[index++] = previous.y;
+          trailPositions[index++] = previous.z;
+          trailPositions[index++] = current.x;
+          trailPositions[index++] = current.y;
+          trailPositions[index++] = current.z;
+        }
+      }
+      this.trailGeometry.setDrawRange(0, index / 3);
+      this.trailGeometry.attributes.position.needsUpdate = true;
+    }
   }
 
   /**
@@ -348,10 +415,9 @@ class ParticleDynamicsLaboratory {
    */
   reset() {
     this.elapsedTime = 0;
-    this.particles = this.generateParticles(
-      this.state.visualization.particleDensity || 100
-    );
-    this.updateVisualization();
+    this.sceneManager.unregisterObject("particles-dynamics");
+    this.sceneManager.unregisterObject("particle-trails");
+    this.createParticleSystem();
   }
 
   /**

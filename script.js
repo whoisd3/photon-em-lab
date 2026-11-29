@@ -129,8 +129,8 @@ function initScene() {
 function updateCamera() {
   if (!camera) return;
   const angleRadians = Number(ui.camera.value) * Math.PI / 180;
-  camera.position.set(11, 14 * Math.sin(angleRadians), 14 * Math.cos(angleRadians));
-  camera.lookAt(0, 0, 0);
+  camera.position.set(11, 14 * Math.sin(angleRadians) - 1.3, 14 * Math.cos(angleRadians));
+  camera.lookAt(0, -1.3, 0);
 }
 
 function resizeScene() {

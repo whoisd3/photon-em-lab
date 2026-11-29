@@ -379,6 +379,30 @@ Where **ρ** is mass density.
     if (btnExportBibliography) {
       btnExportBibliography.addEventListener("click", () => this.exportBibliography());
     }
+    const searchInput = document.getElementById("reference-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+        const sectionsDiv = document.getElementById("sections-list");
+        if (!sectionsDiv) return;
+        const sections = this.getAllSections().filter((section) => {
+          if (!query) return true;
+          const detail = this.getSection(section.id);
+          return `${section.title} ${section.description} ${detail.content}`.toLowerCase().includes(query);
+        });
+        sectionsDiv.innerHTML = sections.length
+          ? sections.map((section) => `
+            <button class="section-item reference-section-button" type="button" data-section="${section.id}">
+              <h4>${section.title}</h4><p>${section.description}</p>
+              <div class="entry-meta">ID: ${section.id}</div>
+            </button>
+          `).join("")
+          : '<p class="text-muted">No matching documentation or references.</p>';
+        sectionsDiv.querySelectorAll("[data-section]").forEach((button) => {
+          button.addEventListener("click", () => this.showSection(button.dataset.section));
+        });
+      });
+    }
 
     console.log("References & Mathematics UI ready");
   }
@@ -392,13 +416,32 @@ Where **ρ** is mass density.
     if (sectionsDiv) {
       const sections = this.getAllSections();
       sectionsDiv.innerHTML = sections.map((section) => `
-        <div class="section-item">
+        <button class="section-item reference-section-button" type="button" data-section="${section.id}">
           <h4>${section.title}</h4>
           <p>${section.description}</p>
           <div class="entry-meta">ID: ${section.id}</div>
-        </div>
+        </button>
+      `).join("");
+      sectionsDiv.querySelectorAll("[data-section]").forEach((button) => {
+        button.addEventListener("click", () => {
+          this.showSection(button.dataset.section);
+        });
+      });
+    }
+
+    const bibliographyDiv = document.getElementById("bibliography-content");
+    const bibliographySection = document.getElementById("references-bibliography");
+    if (bibliographyDiv) {
+      bibliographyDiv.innerHTML = this.references.getAllReferences().map((reference) => `
+        <article class="bibliography-item">
+          <h4>${reference.authors.join(", ")} (${reference.year})</h4>
+          <p><strong>${reference.title}</strong>. ${reference.journal}.</p>
+          <p>${reference.verified ? "Verified" : "Pending verification"} / ${reference.accessLevel}</p>
+          ${reference.url ? `<p><a href="${reference.url}" target="_blank" rel="noopener noreferrer">Open reference ↗</a></p>` : ""}
+        </article>
       `).join("");
     }
+    if (bibliographySection) bibliographySection.classList.remove("hidden");
 
     // Update reference statistics
     const statsDiv = document.getElementById("reference-stats");
@@ -419,17 +462,48 @@ Where **ρ** is mass density.
    * Show all documentation sections
    */
   showAllSections() {
-    const sections = this.getAllSections();
-    const sectionNames = sections.map((s) => s.title).join("\n");
-    alert(`Available Sections:\n\n${sectionNames}`);
+    const sectionsDiv = document.getElementById("sections-list");
+    if (!sectionsDiv) return;
+    sectionsDiv.innerHTML = this.getAllSections().map((section) => {
+      const detail = this.getSection(section.id);
+      return `
+        <article class="section-item">
+          <h4>${section.title}</h4>
+          <p>${section.description}</p>
+          <pre class="reference-content">${this.escapeHtml(detail.content)}</pre>
+        </article>
+      `;
+    }).join("");
+  }
+
+  showSection(sectionId) {
+    const section = this.getSection(sectionId);
+    if (!section) return;
+    const sectionsDiv = document.getElementById("sections-list");
+    if (!sectionsDiv) return;
+    sectionsDiv.innerHTML = `
+      <article class="section-item">
+        <button class="control-button" type="button" id="reference-back">Back to index</button>
+        <h4>${section.title}</h4>
+        <p>${section.description}</p>
+        <pre class="reference-content">${this.escapeHtml(section.content)}</pre>
+      </article>
+    `;
+    document.getElementById("reference-back")?.addEventListener("click", () => this.updateReferenceDisplay());
+  }
+
+  escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
   /**
    * Export bibliography in selected format
    */
   exportBibliography() {
-    const format = prompt("Bibliography format (APA/Chicago/MLA):", "APA");
-    if (!format) return;
+    const format = document.getElementById("bibliography-format")?.value || "APA";
 
     const bibliography = this.references.generateBibliography(format);
     this.downloadFile(bibliography, `photon-bibliography-${format.toLowerCase()}.txt`, "text/plain");

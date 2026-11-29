@@ -59,6 +59,7 @@ class WaveLaboratory {
     });
 
     // Initial update
+    this.updateCamera();
     this.updateMeasurements();
     this.updateVisualization();
   }
@@ -175,6 +176,8 @@ class WaveLaboratory {
    * Set up HTML control listeners
    */
   setupControls() {
+    if (this.controlsInitialized) return;
+    this.controlsInitialized = true;
     // Frequency slider
     const frequencyInput = document.getElementById("frequency");
     if (frequencyInput) {
@@ -183,6 +186,31 @@ class WaveLaboratory {
         this.updateVisualization();
       });
     }
+
+    const frequencyNumber = document.getElementById("frequency-number");
+    if (frequencyNumber) {
+      frequencyNumber.addEventListener("change", () => {
+        const frequency = Math.max(400, Math.min(790, Number(frequencyNumber.value) || 500));
+        frequencyInput.value = String(Math.round(frequency));
+        frequencyNumber.value = String(Math.round(frequency));
+        this.updateMeasurements();
+        this.updateVisualization();
+      });
+    }
+
+    document.querySelectorAll("[data-frequency]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const frequency = Number(button.dataset.frequency);
+        if (frequencyInput) frequencyInput.value = String(frequency);
+        if (frequencyNumber) frequencyNumber.value = String(frequency);
+        document.querySelectorAll("[data-frequency]").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        this.updateMeasurements();
+        this.updateVisualization();
+      });
+    });
+
+    this.setupEditableProperties();
 
     // Amplitude slider
     const amplitudeInput = document.getElementById("amplitude");
@@ -240,6 +268,60 @@ class WaveLaboratory {
     }
   }
 
+  setupEditableProperties() {
+    const frequencyInput = document.getElementById("frequency");
+    if (!frequencyInput) return;
+
+    const setFrequency = (frequencyTHz) => {
+      const clamped = Math.max(400, Math.min(790, frequencyTHz));
+      frequencyInput.value = String(clamped);
+      const frequencyNumber = document.getElementById("frequency-number");
+      if (frequencyNumber) frequencyNumber.value = String(Math.round(clamped));
+      this.updateMeasurements();
+      this.updateVisualization();
+    };
+
+    const wavelengthInput = document.getElementById("wavelength");
+    if (wavelengthInput) {
+      wavelengthInput.addEventListener("change", () => {
+        const wavelengthNm = Number(wavelengthInput.value);
+        if (Number.isFinite(wavelengthNm) && wavelengthNm > 0) {
+          setFrequency(PHYSICAL_CONSTANTS.c / (wavelengthNm * 1e-9) / 1e12);
+        }
+      });
+    }
+
+    const energyInput = document.getElementById("energy");
+    if (energyInput) {
+      energyInput.addEventListener("change", () => {
+        const energyEv = Number(energyInput.value);
+        if (Number.isFinite(energyEv) && energyEv > 0) {
+          setFrequency((energyEv * PHYSICAL_CONSTANTS.eV_to_J) / PHYSICAL_CONSTANTS.h / 1e12);
+        }
+      });
+    }
+
+    const angularInput = document.getElementById("angular-frequency");
+    if (angularInput) {
+      angularInput.addEventListener("change", () => {
+        const angularFrequency = Number(angularInput.value);
+        if (Number.isFinite(angularFrequency) && angularFrequency > 0) {
+          setFrequency((angularFrequency / (2 * Math.PI)) / 1e12);
+        }
+      });
+    }
+
+    const waveNumberInput = document.getElementById("wave-number");
+    if (waveNumberInput) {
+      waveNumberInput.addEventListener("change", () => {
+        const waveNumber = Number(waveNumberInput.value);
+        if (Number.isFinite(waveNumber) && waveNumber > 0) {
+          setFrequency(PHYSICAL_CONSTANTS.c * waveNumber / (2 * Math.PI) / 1e12);
+        }
+      });
+    }
+  }
+
   /**
    * Update camera position based on angle slider
    */
@@ -250,10 +332,10 @@ class WaveLaboratory {
     const angleRadians = (Number(cameraInput.value) * Math.PI) / 180;
     this.sceneManager.camera.position.set(
       11,
-      14 * Math.sin(angleRadians),
+      14 * Math.sin(angleRadians) - 1.3,
       14 * Math.cos(angleRadians)
     );
-    this.sceneManager.camera.lookAt(0, 0, 0);
+    this.sceneManager.camera.lookAt(0, -1.3, 0);
   }
 
   /**
@@ -294,13 +376,18 @@ class WaveLaboratory {
       outputs.speed.textContent = Number(document.getElementById("speed").value).toFixed(2) + "×";
     if (outputs.camera)
       outputs.camera.textContent = document.getElementById("camera").value + "°";
-    if (outputs.wavelength)
-      outputs.wavelength.textContent = (wavelengthM * 1e9).toFixed(3);
-    if (outputs.energy) outputs.energy.textContent = energyEv.toFixed(6);
-    if (outputs.angularFrequency)
-      outputs.angularFrequency.textContent = angularFreq.toExponential(3);
-    if (outputs.waveNumber)
-      outputs.waveNumber.textContent = waveNum.toExponential(3);
+    const frequencyNumber = document.getElementById("frequency-number");
+    if (frequencyNumber && document.activeElement !== frequencyNumber) {
+      frequencyNumber.value = String(Math.round(frequencyTHz));
+    }
+    if (outputs.wavelength && document.activeElement !== outputs.wavelength)
+      outputs.wavelength.value = (wavelengthM * 1e9).toFixed(3);
+    if (outputs.energy && document.activeElement !== outputs.energy)
+      outputs.energy.value = energyEv.toFixed(6);
+    if (outputs.angularFrequency && document.activeElement !== outputs.angularFrequency)
+      outputs.angularFrequency.value = angularFreq.toExponential(3);
+    if (outputs.waveNumber && document.activeElement !== outputs.waveNumber)
+      outputs.waveNumber.value = waveNum.toExponential(3);
   }
 
   /**

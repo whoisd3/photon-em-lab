@@ -83,6 +83,18 @@ function setupNavigation(app) {
         labContainer.classList.remove("hidden");
       }
 
+      // The WebGL renderer is shared by the 3D laboratories. Move its existing
+      // canvas into the active laboratory rather than creating duplicate contexts.
+      const sceneContainer = document.getElementById("scene-container");
+      const visualHost = labContainer?.querySelector(".visual-host");
+      if (sceneContainer && visualHost) {
+        visualHost.appendChild(sceneContainer);
+        sceneContainer.classList.toggle("generic-scene", labId !== "wave-lab");
+        sceneContainer.setAttribute("aria-label", labId === "wave-lab"
+          ? "Three-dimensional electromagnetic wave travelling along the positive X axis."
+          : `Three-dimensional ${button.getAttribute("aria-label")} visualization.`);
+      }
+
       // Update topbar title
       const topbarLab = document.getElementById("topbar-lab");
       if (topbarLab) {
@@ -92,6 +104,10 @@ function setupNavigation(app) {
 
       // Switch the laboratory
       await app.switchLaboratory(labId);
+
+      if (app.sceneManager && typeof app.sceneManager.resizeToContainer === "function") {
+        requestAnimationFrame(() => app.sceneManager.resizeToContainer());
+      }
     });
   });
 

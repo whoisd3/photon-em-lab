@@ -51,11 +51,13 @@
               <span class="live-badge"><span></span> ANALYTICAL MODEL</span>
             </div>
             <!-- The canvas is inserted here by JavaScript. The message remains readable if initialization fails. -->
+            <div id="lab-wave-visual-host" class="visual-host">
             <div id="scene-container" class="scene-container" role="img" aria-label="Three-dimensional electromagnetic wave travelling along the positive X axis.">
               <p id="fallback" class="fallback" role="status">Loading the 3D visualization…</p>
               <div class="scene-top-label" aria-hidden="true">VACUUM <span> / </span> PLANE WAVE</div>
               <div class="scene-axis-label" aria-hidden="true">PROPAGATION <span>→ +X</span></div>
               <div class="scene-legend" aria-hidden="true"><span><i class="legend-line electric"></i> ELECTRIC FIELD <b>E</b></span><span><i class="legend-line magnetic"></i> MAGNETIC FIELD <b>B</b></span></div>
+            </div>
             </div>
             <div class="visual-footer"><span><span class="tiny-dot"></span> FIELDS OSCILLATE IN PHASE</span><span>DISPLAY AMPLITUDES NORMALIZED</span></div>
           </section>
@@ -64,7 +66,8 @@
             <div class="panel-heading"><div><p class="section-kicker">CONFIGURATION <span>/</span> 01</p><h2 id="controls-title">Wave controls</h2></div><span class="control-icon" aria-hidden="true">⌁</span></div>
             <div class="controls-content">
               <!-- Labels associate every input with a name for screen readers, keyboards, and touch. -->
-              <div class="control"><div class="control-label"><label for="frequency">Frequency</label><output id="frequency-value" for="frequency"></output></div><input id="frequency" type="range" min="400" max="790" step="1" value="500"><div class="range-ends"><span>400 THz</span><span>790 THz</span></div></div>
+              <div class="control"><div class="control-label"><label for="frequency">Frequency</label><input id="frequency-number" class="inline-number" type="number" min="400" max="790" step="1" value="500" aria-label="Frequency in terahertz"><output id="frequency-value" for="frequency">500 THz</output></div><input id="frequency" type="range" min="400" max="790" step="1" value="500"><div class="range-ends"><span>400 THz</span><span>790 THz</span></div></div>
+              <div class="preset-row" aria-label="Spectrum presets"><button class="preset-button" type="button" data-frequency="400">Red</button><button class="preset-button" type="button" data-frequency="540">Green</button><button class="preset-button" type="button" data-frequency="790">Violet</button></div>
               <div class="control"><div class="control-label"><label for="amplitude">Relative amplitude</label><output id="amplitude-value" for="amplitude"></output></div><input id="amplitude" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
               <div class="control"><div class="control-label"><label for="phase">Initial phase</label><output id="phase-value" for="phase"></output></div><input id="phase" type="range" min="0" max="360" step="1" value="0"><div class="range-ends"><span>0°</span><span>360°</span></div></div>
               <div class="control"><div class="control-label"><label for="speed">Animation speed</label><output id="speed-value" for="speed"></output></div><input id="speed" type="range" min="0" max="2" step="0.05" value="1"><div class="range-ends"><span>0×</span><span>2×</span></div></div>
@@ -82,10 +85,10 @@
         <section class="measurements" aria-labelledby="measurements-title">
           <div class="section-header"><div><p class="section-kicker">THE NUMBERS <span>/</span> CALCULATED IN REAL TIME</p><h2 id="measurements-title">Wave properties</h2></div><p>Physical values calculated for a wave in vacuum.</p></div>
           <div class="measurement-grid">
-            <article class="measurement-card panel"><p>WAVELENGTH <span>λ</span></p><div><strong id="wavelength">599.585</strong> <small>nm</small></div><p class="formula">λ = c / f</p></article>
-            <article class="measurement-card panel"><p>PHOTON ENERGY <span>E</span></p><div><strong id="energy">2.067834</strong> <small>eV</small></div><p class="formula">E = hf</p></article>
-            <article class="measurement-card panel"><p>ANGULAR FREQUENCY <span>ω</span></p><div><strong id="angular-frequency">3.142 × 10¹⁵</strong> <small>rad/s</small></div><p class="formula">ω = 2πf</p></article>
-            <article class="measurement-card panel"><p>WAVE NUMBER <span>k</span></p><div><strong id="wave-number">1.048 × 10⁷</strong> <small>rad/m</small></div><p class="formula">k = 2π / λ</p></article>
+            <article class="measurement-card panel editable-card" data-property="wavelength"><p>WAVELENGTH <span>λ</span></p><div><input id="wavelength" class="property-input" type="number" min="379.5" max="749.5" step="0.001" value="599.585" aria-label="Wavelength in nanometers"><small>nm</small></div><p class="formula">λ = c / f</p></article>
+            <article class="measurement-card panel editable-card" data-property="energy"><p>PHOTON ENERGY <span>E</span></p><div><input id="energy" class="property-input" type="number" min="1.65" max="3.28" step="0.000001" value="2.067834" aria-label="Photon energy in electron volts"><small>eV</small></div><p class="formula">E = hf</p></article>
+            <article class="measurement-card panel editable-card" data-property="angularFrequency"><p>ANGULAR FREQUENCY <span>ω</span></p><div><input id="angular-frequency" class="property-input scientific-input" type="text" value="3.142e15" aria-label="Angular frequency in radians per second"><small>rad/s</small></div><p class="formula">ω = 2πf</p></article>
+            <article class="measurement-card panel editable-card" data-property="waveNumber"><p>WAVE NUMBER <span>k</span></p><div><input id="wave-number" class="property-input scientific-input" type="text" value="1.048e7" aria-label="Wave number in radians per meter"><small>rad/m</small></div><p class="formula">k = 2π / λ</p></article>
           </div>
         </section>
 
@@ -95,32 +98,55 @@
         </section>
       </div>
 
-      <!-- Placeholder containers for other laboratories (will be populated as priorities are implemented) -->
       <div class="lab-container hidden" id="lab-particle-lab">
-        <div class="placeholder-lab">
-          <h2>Particle Dynamics Laboratory</h2>
-          <p>Coming in Priority 2: Charged particle integration, Boris algorithm, gyromotion visualization.</p>
+        <div class="intro"><div><p class="eyebrow"><span>02</span> / PARTICLE DYNAMICS</p><h1>Track charged motion<span>.</span></h1><p>Explore Lorentz-force trajectories in uniform electric and magnetic fields.</p></div></div>
+        <div class="lab-workspace">
+          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">BORIS INTEGRATOR</p><h2>Particle trajectories</h2></div></div><div id="lab-particle-visual-host" class="scene-container visual-host"></div></section>
+          <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">CONFIGURATION</p><h2>Particle controls</h2></div></div><div class="controls-content">
+            <div class="control"><div class="control-label"><label for="particle-density">Particle density</label><output id="particle-density-value">100</output></div><input id="particle-density" type="range" min="20" max="300" step="10" value="100"></div>
+            <div class="control"><div class="control-label"><label for="particle-e-field">Electric field</label><output id="particle-e-field-value">1000 V/m</output></div><input id="particle-e-field" type="range" min="0" max="3000" step="50" value="1000"></div>
+            <div class="control"><div class="control-label"><label for="particle-b-field">Magnetic field</label><output id="particle-b-field-value">1 mT</output></div><input id="particle-b-field" type="range" min="0" max="10" step="0.1" value="1"></div>
+            <label class="toggle-row" for="particle-trails"><span>Particle trails</span><input id="particle-trails" type="checkbox"></label>
+            <div class="actions"><button id="particle-reset" class="secondary-button" type="button">Reset particles</button></div>
+          </div></aside>
         </div>
       </div>
-
       <div class="lab-container hidden" id="lab-reconnection-lab">
-        <div class="placeholder-lab">
-          <h2>Magnetic Reconnection Laboratory</h2>
-          <p>Coming in Priority 2: Opposing magnetic fields, X-point topology, particle acceleration.</p>
+        <div class="intro"><div><p class="eyebrow"><span>03</span> / MAGNETIC RECONNECTION</p><h1>Restructure field topology<span>.</span></h1><p>Compare symmetric and asymmetric prescribed-field reconnection models.</p></div></div>
+        <div class="lab-workspace">
+          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">PRESCRIBED-FIELD MODEL</p><h2>Current sheet</h2></div></div><div id="lab-reconnection-visual-host" class="scene-container visual-host"></div></section>
+          <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">CONFIGURATION</p><h2>Reconnection controls</h2></div></div><div class="controls-content">
+            <label class="toggle-row" for="reconnection-asymmetric"><span>Asymmetric mode</span><input id="reconnection-asymmetric" type="checkbox"></label>
+            <div class="control"><div class="control-label"><label for="guide-field">Guide field</label><output id="guide-field-value">0.20 T</output></div><input id="guide-field" type="range" min="0" max="1" step="0.05" value="0.20"></div>
+            <div class="control"><div class="control-label"><label for="reconnection-strength">Sheet strength</label><output id="reconnection-strength-value">0.50 T</output></div><input id="reconnection-strength" type="range" min="0.1" max="2" step="0.05" value="0.50"></div>
+            <div class="control"><div class="control-label"><label for="reconnection-speed">Flow speed</label><output id="reconnection-speed-value">1.00×</output></div><input id="reconnection-speed" type="range" min="0" max="3" step="0.05" value="1"></div>
+            <div class="actions"><button id="reconnection-reset" class="secondary-button" type="button">Reset model</button></div>
+          </div></aside>
         </div>
       </div>
-
       <div class="lab-container hidden" id="lab-symmetry-lab">
-        <div class="placeholder-lab">
-          <h2>Symmetry & Mathematical Complexity Laboratory</h2>
-          <p>Coming in Priority 3: Symmetric/asymmetric configurations, perturbations, model comparison.</p>
+        <div class="intro"><div><p class="eyebrow"><span>04</span> / SYMMETRY & COMPLEXITY</p><h1>Break the symmetry<span>.</span></h1><p>Compare a symmetric double-well potential with an explicitly perturbed system.</p></div></div>
+        <div class="lab-workspace">
+          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">DOUBLE-WELL POTENTIAL</p><h2>Symmetry comparison</h2></div></div><div id="lab-symmetry-visual-host" class="scene-container visual-host"></div></section>
+          <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">PERTURBATION</p><h2>Asymmetry controls</h2></div></div><div class="controls-content">
+            <div class="control"><div class="control-label"><label for="symmetry-perturbation">Perturbation</label><output id="symmetry-perturbation-value">0.10</output></div><input id="symmetry-perturbation" type="range" min="0" max="1" step="0.01" value="0.10"></div>
+            <div class="control"><div class="control-label"><label for="symmetry-alpha">Curvature α</label><output id="symmetry-alpha-value">2.00</output></div><input id="symmetry-alpha" type="range" min="0.5" max="4" step="0.1" value="2"></div>
+            <div class="control"><div class="control-label"><label for="symmetry-beta">Quartic β</label><output id="symmetry-beta-value">1.00</output></div><input id="symmetry-beta" type="range" min="0.25" max="3" step="0.05" value="1"></div>
+            <div id="symmetry-diagnostics" class="stats-display">Symmetry diagnostics update as the perturbation changes.</div>
+            <div class="actions"><button id="symmetry-reset" class="secondary-button" type="button">Reset model</button></div>
+          </div></aside>
         </div>
       </div>
-
       <div class="lab-container hidden" id="lab-mms-lab">
-        <div class="placeholder-lab">
-          <h2>MMS Spacecraft Explorer</h2>
-          <p>Coming in Priority 4: Magnetic reconnection scaling, MMS orbit simulation.</p>
+        <div class="intro"><div><p class="eyebrow"><span>05</span> / MMS EXPLORER</p><h1>Measure at multiple scales<span>.</span></h1><p>Follow a tetrahedral spacecraft constellation through a modeled reconnection region.</p></div></div>
+        <div class="lab-workspace">
+          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">MMS CONSTELLATION</p><h2>Tetrahedral formation</h2></div></div><div id="lab-mms-visual-host" class="scene-container visual-host"></div></section>
+          <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">FORMATION</p><h2>MMS controls</h2></div></div><div class="controls-content">
+            <div class="control"><div class="control-label"><label for="mms-separation">Separation</label><output id="mms-separation-value">20 m</output></div><input id="mms-separation" type="range" min="10" max="50" step="1" value="20"></div>
+            <div class="control"><div class="control-label"><label for="mms-speed">Mission speed</label><output id="mms-speed-value">1.00×</output></div><input id="mms-speed" type="range" min="0" max="3" step="0.05" value="1"></div>
+            <div id="mms-diagnostics" class="stats-display">Telemetry updates in real time.</div>
+            <div class="actions"><button id="mms-reset" class="secondary-button" type="button">Reset formation</button></div>
+          </div></aside>
         </div>
       </div>
 
@@ -146,8 +172,15 @@
                 <div class="notebook-controls">
                   <button id="btn-add-entry" class="control-button">+ Add Entry</button>
                   <button id="btn-capture-experiment" class="control-button">📊 Capture Experiment</button>
+                  <select id="notebook-export-format" class="control-select" aria-label="Notebook export format"><option value="json">JSON</option><option value="csv">CSV</option><option value="markdown">Markdown</option></select>
                   <button id="btn-export-notebook" class="control-button">⬇ Export Data</button>
                 </div>
+                <form id="notebook-entry-form" class="inline-form hidden">
+                  <label>Entry type<select id="entry-type"><option>observation</option><option>hypothesis</option><option>calculation</option><option>finding</option></select></label>
+                  <label>Title<input id="entry-title" type="text" maxlength="120" required></label>
+                  <label>Content<textarea id="entry-content" rows="4" required></textarea></label>
+                  <div class="form-actions"><button class="primary-button" type="submit">Save entry</button><button id="entry-cancel" class="secondary-button" type="button">Cancel</button></div>
+                </form>
               </div>
 
               <div id="notebook-entries" class="notebook-section hidden">
@@ -185,6 +218,7 @@
             <div class="panel-content">
               <div id="references-overview" class="references-section">
                 <h3>Documentation Index</h3>
+                <div class="reference-tools"><input id="reference-search" type="search" placeholder="Search sections and references" aria-label="Search references"><select id="bibliography-format" class="control-select" aria-label="Bibliography format"><option>APA</option><option>Chicago</option><option>MLA</option></select></div>
                 <div id="sections-list" class="sections-container">
                   <p class="text-muted">Loading documentation sections...</p>
                 </div>

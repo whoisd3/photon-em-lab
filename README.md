@@ -16,6 +16,9 @@ No installation required. No backend server. No API keys. Just open `index.html`
 
 ## 🧪 Seven Interactive Laboratories
 
+The 3D laboratories share one canvas. Switch tabs to explore each scene; drag
+the canvas to orbit and use the mouse wheel to zoom.
+
 | Lab | Focus | Key Concepts |
 |-----|-------|--------------|
 | **01 Wave** | Electromagnetic spectrum | Frequency ↔ wavelength, phase, polarization |

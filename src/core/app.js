@@ -13,7 +13,7 @@ import { AppState } from "./state.js";
 export class PhotonApp {
   constructor(containerSelector = "#canvas-container") {
     this.container = document.querySelector(containerSelector);
-    if (!containerSelector) {
+    if (!this.container) {
       throw new Error(`Container element "${containerSelector}" not found`);
     }
 

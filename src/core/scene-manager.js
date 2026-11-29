@@ -11,8 +11,8 @@ import * as THREE from "three";
 export class SceneManager {
   constructor(containerElement) {
     this.container = containerElement;
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    this.width = containerElement.clientWidth || window.innerWidth;
+    this.height = containerElement.clientHeight || window.innerHeight;
     this.pixelRatio = window.devicePixelRatio;
 
     // Initialize Three.js components
@@ -49,11 +49,15 @@ export class SceneManager {
       alpha: true,
       powerPreference: "high-performance",
     });
-    this.renderer.setSize(this.width, this.height);
+    this.renderer.setSize(this.width, this.height, false);
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowShadowMap;
     this.container.appendChild(this.renderer.domElement);
+    this.resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => this.resizeToContainer())
+      : null;
+    if (this.resizeObserver) this.resizeObserver.observe(this.container);
   }
 
   initLighting() {
@@ -84,11 +88,18 @@ export class SceneManager {
   }
 
   onWindowResize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    this.resizeToContainer();
+  }
+
+  resizeToContainer() {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    if (!width || !height) return;
+    this.width = width;
+    this.height = height;
     this.camera.aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(this.width, this.height);
+    this.renderer.setSize(this.width, this.height, false);
   }
 
   /**
@@ -115,17 +126,15 @@ export class SceneManager {
       this.scene.remove(object);
       this.sceneObjects.delete(key);
 
-      // Clean up geometries and materials
-      if (object.geometry) {
-        object.geometry.dispose();
-      }
-      if (object.material) {
-        if (Array.isArray(object.material)) {
-          object.material.forEach((m) => m.dispose());
-        } else {
-          object.material.dispose();
-        }
-      }
+      object.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => {
+          if (!material) return;
+          if (material.map) material.map.dispose();
+          material.dispose();
+        });
+      });
     }
   }
 
@@ -159,6 +168,7 @@ export class SceneManager {
    */
   dispose() {
     this.clearAllObjects();
+    if (this.resizeObserver) this.resizeObserver.disconnect();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode) {
       this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);

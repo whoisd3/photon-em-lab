@@ -41,6 +41,7 @@ class MagneticReconnectionLaboratory {
     this.sheetY = 0;
     this.fieldStrength = 0.5; // Tesla
     this.guideFieldStrength = 0.2; // Tesla
+    this.animationScale = 1;
 
     // Integrators
     this.electronIntegrator = new ParticleIntegrator(
@@ -276,7 +277,47 @@ class MagneticReconnectionLaboratory {
    * Set up UI controls
    */
   setupControls() {
-    // Will be extended with HTML controls in later iteration
+    if (this.controlsInitialized) return;
+    this.controlsInitialized = true;
+    const asymmetricInput = document.getElementById("reconnection-asymmetric");
+    if (asymmetricInput) {
+      asymmetricInput.addEventListener("change", () => {
+        this.configuration = asymmetricInput.checked ? "asymmetric" : "symmetric";
+        this.reset();
+      });
+    }
+
+    const guideInput = document.getElementById("guide-field");
+    const guideOutput = document.getElementById("guide-field-value");
+    if (guideInput) {
+      guideInput.addEventListener("input", () => {
+        this.guideFieldStrength = Number(guideInput.value);
+        if (guideOutput) guideOutput.textContent = `${this.guideFieldStrength.toFixed(2)} T`;
+      });
+    }
+
+    const resetButton = document.getElementById("reconnection-reset");
+    if (resetButton) {
+      resetButton.addEventListener("click", () => this.reset());
+    }
+
+    const strengthInput = document.getElementById("reconnection-strength");
+    const strengthOutput = document.getElementById("reconnection-strength-value");
+    if (strengthInput) {
+      strengthInput.addEventListener("input", () => {
+        this.fieldStrength = Number(strengthInput.value);
+        if (strengthOutput) strengthOutput.textContent = `${this.fieldStrength.toFixed(2)} T`;
+      });
+    }
+
+    const speedInput = document.getElementById("reconnection-speed");
+    const speedOutput = document.getElementById("reconnection-speed-value");
+    if (speedInput) {
+      speedInput.addEventListener("input", () => {
+        this.animationScale = Number(speedInput.value);
+        if (speedOutput) speedOutput.textContent = `${this.animationScale.toFixed(2)}×`;
+      });
+    }
   }
 
   /**
@@ -294,7 +335,7 @@ class MagneticReconnectionLaboratory {
           ? this.electronIntegrator
           : this.ionIntegrator;
 
-      integrator.stepBoris(particle, eField, bField, this.dt);
+      integrator.stepBoris(particle, eField, bField, this.dt * this.animationScale);
 
       // Boundary conditions
       this.applyBoundaryConditions(particle);

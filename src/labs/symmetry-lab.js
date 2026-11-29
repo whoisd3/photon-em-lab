@@ -80,14 +80,14 @@ class SymmetryAndComplexityLaboratory {
   initializeModels() {
     // Reference: Perfectly symmetric double-well potential
     this.referenceModel = new SymmetricConfiguration("double-well");
-    this.referenceModel.parameters.alpha = 2.0;
-    this.referenceModel.parameters.beta = 1.0;
+    this.referenceModel.parameters.alpha = Number(document.getElementById("symmetry-alpha")?.value ?? 2);
+    this.referenceModel.parameters.beta = Number(document.getElementById("symmetry-beta")?.value ?? 1);
     this.referenceModel.parameters.asymmetry = 0.0; // Symmetric
 
     // Perturbed: Same model with explicit symmetry breaking
     this.perturbedModel = new SymmetricConfiguration("double-well");
-    this.perturbedModel.parameters.alpha = 2.0;
-    this.perturbedModel.parameters.beta = 1.0;
+    this.perturbedModel.parameters.alpha = this.referenceModel.parameters.alpha;
+    this.perturbedModel.parameters.beta = this.referenceModel.parameters.beta;
     this.perturbedModel.parameters.asymmetry = this.perturbationMagnitude; // Breaking symmetry
 
     // Analyze
@@ -129,6 +129,7 @@ class SymmetryAndComplexityLaboratory {
    */
   createVisualization() {
     const group = new THREE.Group();
+    this.visualizationGroup = group;
 
     // Reference potential surface (symmetric)
     this.referenceSurface = DoubleWellVisualizer.createPotentialSurface(
@@ -204,7 +205,83 @@ class SymmetryAndComplexityLaboratory {
    * Set up HTML controls
    */
   setupControls() {
-    // Will be extended with HTML controls in later iteration
+    if (this.controlsInitialized) {
+      this.updateDiagnosticsDisplay();
+      return;
+    }
+    this.controlsInitialized = true;
+    const perturbationInput = document.getElementById("symmetry-perturbation");
+    const perturbationOutput = document.getElementById("symmetry-perturbation-value");
+    if (perturbationInput) {
+      perturbationInput.addEventListener("input", () => {
+        const magnitude = Number(perturbationInput.value);
+        this.setPerturbationMagnitude(magnitude);
+        if (perturbationOutput) perturbationOutput.textContent = magnitude.toFixed(2);
+        this.updateDiagnosticsDisplay();
+      });
+    }
+
+    const resetButton = document.getElementById("symmetry-reset");
+    if (resetButton) {
+      resetButton.addEventListener("click", () => this.reset());
+    }
+    this.updateDiagnosticsDisplay();
+
+    const alphaInput = document.getElementById("symmetry-alpha");
+    const alphaOutput = document.getElementById("symmetry-alpha-value");
+    if (alphaInput) {
+      alphaInput.addEventListener("input", () => {
+        const alpha = Number(alphaInput.value);
+        this.referenceModel.parameters.alpha = alpha;
+        this.perturbedModel.parameters.alpha = alpha;
+        if (alphaOutput) alphaOutput.textContent = alpha.toFixed(2);
+        this.updateAnalysis();
+        this.replaceSurfaces();
+        this.updateDiagnosticsDisplay();
+      });
+    }
+
+    const betaInput = document.getElementById("symmetry-beta");
+    const betaOutput = document.getElementById("symmetry-beta-value");
+    if (betaInput) {
+      betaInput.addEventListener("input", () => {
+        const beta = Number(betaInput.value);
+        this.referenceModel.parameters.beta = beta;
+        this.perturbedModel.parameters.beta = beta;
+        if (betaOutput) betaOutput.textContent = beta.toFixed(2);
+        this.updateAnalysis();
+        this.replaceSurfaces();
+        this.updateDiagnosticsDisplay();
+      });
+    }
+  }
+
+  replaceSurfaces() {
+    const pair = [
+      [this.referenceSurface, this.referenceModel, -4, 0x49baff],
+      [this.perturbedSurface, this.perturbedModel, 4, 0xff9b50],
+    ];
+    pair.forEach(([oldSurface, model, x, color]) => {
+      const newSurface = DoubleWellVisualizer.createPotentialSurface(model);
+      newSurface.position.set(x, 0, 0);
+      newSurface.material.color.setHex(color);
+      oldSurface.removeFromParent();
+      oldSurface.geometry.dispose();
+      oldSurface.material.dispose();
+      if (model === this.referenceModel) this.referenceSurface = newSurface;
+      else this.perturbedSurface = newSurface;
+      if (this.visualizationGroup) this.visualizationGroup.add(newSurface);
+    });
+  }
+
+  updateDiagnosticsDisplay() {
+    const display = document.getElementById("symmetry-diagnostics");
+    if (!display) return;
+    const diagnostics = this.getDiagnostics();
+    display.innerHTML =
+      `<strong>Symmetry residual:</strong> ${diagnostics.perturbed.maxSymmetryResidual}<br>` +
+      `<strong>RMS deviation:</strong> ${diagnostics.deviation.rmsDeviation}<br>` +
+      `<strong>Model type:</strong> ${diagnostics.symmetryBreaking.type}`;
   }
 
   /**
@@ -224,12 +301,12 @@ class SymmetryAndComplexityLaboratory {
       newSurface.material.color.copy(this.perturbedSurface.material.color);
 
       // Replace in scene
-      this.sceneManager.sceneManager.scene.remove(this.perturbedSurface);
+      this.perturbedSurface.removeFromParent();
       this.perturbedSurface.geometry.dispose();
       this.perturbedSurface.material.dispose();
 
       this.perturbedSurface = newSurface;
-      this.sceneManager.sceneManager.scene.add(this.perturbedSurface);
+      if (this.visualizationGroup) this.visualizationGroup.add(this.perturbedSurface);
     }
   }
 
@@ -280,11 +357,18 @@ class SymmetryAndComplexityLaboratory {
     this.trajectories = [];
     this.trajectoryCount = 0;
 
-    // Reset perturbation
-    this.setPerturbationMagnitude(0.1);
+    this.sceneManager.unregisterObject("symmetry-visualization");
 
-    // Update visualization
+    // Reset perturbation
+    this.perturbationMagnitude = 0.1;
+    this.initializeModels();
     this.createVisualization();
+
+    const perturbationInput = document.getElementById("symmetry-perturbation");
+    const perturbationOutput = document.getElementById("symmetry-perturbation-value");
+    if (perturbationInput) perturbationInput.value = "0.10";
+    if (perturbationOutput) perturbationOutput.textContent = "0.10";
+    this.updateDiagnosticsDisplay();
   }
 
   /**

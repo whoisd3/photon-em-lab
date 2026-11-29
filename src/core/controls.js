@@ -13,7 +13,7 @@ export class CameraControls {
     this.domElement = domElement;
 
     // Target point that camera orbits around
-    this.target = new THREE.Vector3(0, 5, 0);
+    this.target = new THREE.Vector3(0, -1.3, 0);
 
     // Spherical coordinates for camera position
     this.spherical = new THREE.Spherical();
@@ -151,7 +151,7 @@ export class CameraControls {
     this.spherical.radius = 40;
     this.spherical.phi = Math.PI / 3; // ~60 degrees
     this.spherical.theta = Math.PI / 4; // ~45 degrees
-    this.target.set(0, 5, 0);
+    this.target.set(0, -1.3, 0);
     this.updateCameraPosition();
   }
 
