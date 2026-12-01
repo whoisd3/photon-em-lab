@@ -294,64 +294,56 @@ After completing the Foundation objectives, you should understand:
 
 ---
 
-### Experiment 2: Gyromotion and Mass Scaling
+### Experiment 2: Cyclotron-Frequency Reference Calculation
 
-**Objective:** Confirm that cyclotron frequency depends on mass.
+**Objective:** Calculate the expected cyclotron-frequency scale from charge,
+mass, and magnetic-field strength.
 
 **Procedure:**
-1. Open **Particle Dynamics Laboratory**
-2. Set initial velocity to 1×10^6 m/s, magnetic field to 1 Tesla
-3. Observe electron gyromotion for 1 second; count oscillations
-4. Switch to ions (1836× heavier); observe at same parameters
-5. Record oscillation periods for both species
+1. Choose a particle species and record its charge and mass.
+2. Choose a magnetic field magnitude in tesla.
+3. Calculate `ωc = |q|B/m` and `Tc = 2π/ωc`.
+4. Record the assumptions and compare the expected scale with the
+   visualization only qualitatively.
 
-**Analysis:**
-- Cyclotron frequency: ω_c = qB/m
-- Predict ω_c ratio: f_ion / f_electron = m_e / m_p ≈ 1/1836
-- Verify by counting oscillations in both cases
-
-**Discovery:**
-- Ions gyrate much more slowly than electrons
-- This explains why ions dominate inertia in plasma
-- Energy goes preferentially into heavy particles
+The current particle view has no species selector, controlled initial
+conditions, or time-series measurement. Do not report a measured frequency
+from it.
 
 ---
 
-### Experiment 3: E×B Drift Independence
+### Experiment 3: E×B Drift Reference Calculation
 
-**Objective:** Show that E×B drift velocity is independent of charge and mass.
+**Objective:** Derive the ideal uniform-field drift prediction.
 
 **Procedure:**
-1. Open **Particle Dynamics Laboratory**
-2. Set equal crossed electric and magnetic fields (E = 0.1 V/m, B = 0.1 T)
-3. Inject electrons at t=0
-4. Measure drift velocity over 1 second; record distance traveled
-5. Switch to ions; repeat at same E, B, initial position
+1. Choose perpendicular uniform vectors E and B with `|B| > 0`.
+2. Calculate `vE×B = E × B / |B|²`.
+3. Repeat for two species; note charge and mass do not appear in this
+   expression.
+4. Record this as an analytical prediction, not a measured PHOTON result.
 
-**Analysis:**
-- E×B drift: v_drift = E×B / B²
-- Both electrons and ions drift at the same velocity!
-- This is counterintuitive: same speed for different masses
-- Real application: plasma thrusters use this principle
+The current particle view does not provide seeded species comparisons or a
+drift-velocity measurement, so it cannot verify this prediction.
 
 ---
 
-### Experiment 4: Reconnection Rate Scaling
+### Experiment 4: Prescribed Current-Sheet Profile
 
-**Objective:** Explore how reconnection rate depends on guide field strength.
+**Objective:** Inspect the current density implied by the symmetric prescribed
+`tanh` magnetic profile.
 
 **Procedure:**
-1. Open **Magnetic Reconnection Laboratory**
-2. Set asymmetry parameter = 0 (symmetric)
-3. Vary guide field strength: 0, 0.25, 0.5, 1.0
-4. For each, observe particle outflow velocity and acceleration distance
-5. Record the time for 10 particle escapes in each case
+1. Open **Magnetic Reconnection Laboratory** and leave asymmetric mode off.
+2. Vary sheet strength and thickness, and record the displayed center-sheet
+   current density.
+3. Compare with `Jz(0) = -B0/(μ0δ)`.
 
-**Analysis:**
-- Compare reconnection rate vs. guide field strength
-- Note: Strong guide field → slower reconnection
-- This matches theoretical predictions
-- Implication: guide field suppresses fast reconnection
+The diagnostic follows from the prescribed profile; it does not establish a
+pressure-balanced equilibrium or active reconnection. Field-line overlays are
+schematic and the prescribed electric field is zero. Do not infer reconnection
+rates, particle outflow, or acceleration. The asymmetric toggle uses a separate
+legacy profile and does not expose this current-density diagnostic.
 
 ---
 

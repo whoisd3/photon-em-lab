@@ -180,63 +180,62 @@ x_{n+1} = x_n + v_{n+1}Δt
 **Classification:** Prescribed-Field Test-Particle Model
 
 **Physical Description:**
-Charged particles integrate in a prescribed magnetic field configuration that includes an X-point topology characteristic of magnetic reconnection sites.
+Charged test particles integrate in prescribed magnetic fields. This is not a
+self-consistent reconnection model, and the current configuration has no
+prescribed reconnection electric field.
 
 **Mathematical Model:**
 
-**Magnetic Field (Harris Sheet):**
+**Symmetric current-sheet preset:**
 ```
-B_x(y) = B₀ tanh(y/δ)         [component with field reversal]
-B_z = B_guide = const          [guide field component]
+B_x(y) = B₀ tanh((y - y₀)/δ)
+B_y = 0
+B_z = B_guide
 
-Current density: J_y = B₀ sech²(y/δ) / (μ₀δ)
-```
-
-**Standard Parameters:**
-```
-B₀ = 1.0 T (maximum field strength)
-δ = 0.5 m (sheet half-thickness)
-B_guide = 0.1 B₀ (guide field)
+J_z(y) = -(B₀/(μ₀δ)) sech²((y - y₀)/δ)
 ```
 
-**Key Features:**
-- **X-point:** Located at y = 0 where B_x = 0
-- **Separatrix:** Field lines passing through X-point
-- **Reconnection region:** ±3δ around y = 0
-- **Opposing fields:** B_x reverses across current sheet
+The displayed center-sheet current density is calculated from Ampère's law
+using this prescribed profile. The profile does not specify a complete
+pressure-balanced equilibrium. A nonzero guide field means the sheet center is
+not a magnetic null.
 
 **Particle Dynamics:**
 - Electrons and ions integrate Boris equations in prescribed fields
 - NO feedback: particles don't modify B_x(y) profile
-- Initial conditions: random within domain, Maxwellian velocities
+- Initial positions and velocity components are randomized and unseeded; this
+  is not a sampled Maxwellian distribution
+- The prescribed electric field is zero, so these particles do not gain energy
+  from reconnection electric work
 
 **Visualization:**
-- Magnetic field lines shown as reference topology
+- Displayed lines are schematic and are not traced from the field function
 - Particle trajectories color-coded by species (electrons blue, ions red)
-- X-point indicator
+- A center marker indicates the current-sheet location, not an X-point
 - Field strength visualization
+
+The asymmetric toggle uses a separate legacy piecewise prescribed field and is
+not covered by the symmetric tanh-profile current-density diagnostic.
 
 **Assumptions:**
 - **Prescribed field:** Current sheet profile does NOT evolve in time
 - **No feedback:** Particles do not generate their own fields
-- **Steady X-point:** Reconnection point doesn't move
+- **No X-point model:** The symmetric current sheet is not an X-point topology
 - **No collisions:** No particle-particle interactions
 - **Non-relativistic:** v << c
 
 **Limitations:**
 - ❌ NOT a self-consistent reconnection simulation
 - ❌ Current sheet profile fixed (real reconnection: sheet thins dynamically)
-- ❌ No initial unstable perturbation (artificial initialization)
-- ❌ No energy conversion (magnetic → kinetic is not calculated)
+- ❌ Prescribed electric field is zero; no reconnection electric work or
+  magnetic-to-particle energy conversion is modeled
 - ❌ No turbulence or secondary instabilities
-- ❌ Particles accelerate but field energy doesn't decrease
 - ❌ Not useful for quantitative reconnection rate predictions
 
 **What This Shows:**
-✓ How particles behave in reconnection-like geometry
-✓ Particle acceleration in converging field lines
-✓ Trapping and escape of particles
-✓ Asymmetric acceleration of ions vs. electrons
+✓ How prescribed test particles respond to a spatially varying magnetic field
+✓ The difference between a static current-sheet profile and active reconnection
+✓ Why a magnetic-field visualization alone cannot establish energy conversion
 ✓ Field topology effects on orbits
 
 **NOT a simulation of:**
@@ -569,8 +568,10 @@ Display: E and B in correct phase relationship, correct E_0/B_0 = c
 **Boris Algorithm:**
 - Local truncation error: O(Δt³)
 - Global error: O(Δt²)
-- Energy conservation: Exact for E = 0
-- Rotation accuracy: Exact for uniform B
+- Speed conservation: exact for a pure magnetic rotation up to floating-point
+  roundoff
+- Gyro phase: second-order accurate; the discrete Boris rotation angle is not
+  the exact continuous-orbit angle for finite Δt
 
 **Time Step Requirements:**
 ```
@@ -582,13 +583,22 @@ Period = 3.6 × 10^-11 s
 Recommended Δt < 3.6 × 10^-12 s
 ```
 
-### Physical Validation Points
+### Analytical identities and verification status
 
-✓ **Wavelength formula:** λ = c/f with c = 299,792,458 m/s
-✓ **Photon energy:** E = hf with h = 6.62607015 × 10^-34 J·s
-✓ **Larmor radius:** r_L = mv/(qB) exact from Boris algorithm
-✓ **E×B drift:** v_E×B = E×B/B² independent of m and q
-✓ **Plasma frequency:** ω_p = √(n_e e²/(ε₀m_e)) formula implemented
+- **Wavelength:** λ = c/f is implemented in `src/physics/constants.js`.
+- **Photon energy:** E = hf is implemented in `src/physics/constants.js`.
+- **Larmor radius:** r_L = mv⊥/(|q|B) is an analytical reference; it is not an
+  exact trajectory property of the finite-step Boris update.
+- **E×B drift:** vE×B = E×B/B² is a theoretical result; the current UI does not
+  expose a controlled drift measurement.
+- **Plasma frequency:** the formula exists in the particle integrator but is
+  not currently presented as an interactive plasma-propagation model.
+
+The focused automated tests currently verify Boris rotation, magnetic-only
+speed conservation, electric impulse, a symmetric tanh current sheet, symmetry
+metrics, and original question preservation. See `VALIDATION.md` for exact
+coverage. None of the listed formulas or static pages alone establish model or
+observational validation.
 
 ### Error Sources and Limitations
 

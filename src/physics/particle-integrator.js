@@ -30,7 +30,7 @@ export class ParticleIntegrator {
   }
 
   /**
-   * Rotate velocity around a magnetic field vector (half-step in Boris algorithm)
+   * Apply the Boris magnetic rotation for a complete integration step
    * @param {THREE.Vector3} velocity - Current velocity
    * @param {THREE.Vector3} magneticField - Magnetic field vector
    * @param {number} dt - Time step
@@ -44,11 +44,12 @@ export class ParticleIntegrator {
     const tMagSq = t.lengthSq();
     const s = t.clone().multiplyScalar(2 / (1 + tMagSq));
 
-    // v' = v + (v × t) + ((v × t) × s)
+    // v' = v + (v × t), then v_new = v + (v' × s)
     const vCrossT = velocity.clone().cross(t);
-    const vCrossTCrossS = vCrossT.clone().cross(s);
+    const vPrime = velocity.clone().add(vCrossT);
+    const vPrimeCrossS = vPrime.cross(s);
 
-    return velocity.clone().add(vCrossT).add(vCrossTCrossS);
+    return velocity.clone().add(vPrimeCrossS);
   }
 
   /**
@@ -59,27 +60,17 @@ export class ParticleIntegrator {
    * @param {number} dt - Time step
    */
   stepBoris(particle, electricField, magneticField, dt) {
-    const halfDt = dt / 2;
-
-    // Half-step magnetic rotation
-    particle.velocity = this.rotateMagneticField(
-      particle.velocity,
-      magneticField,
-      halfDt
-    );
-
-    // Electric field impulse
+    // Split the electric impulse around the magnetic rotation.
     const eImpulse = electricField
       .clone()
       .multiplyScalar((this.chargeToMass * dt) / 2);
-    particle.velocity.add(eImpulse);
-
-    // Another half-step magnetic rotation
-    particle.velocity = this.rotateMagneticField(
-      particle.velocity,
+    const velocityMinus = particle.velocity.clone().add(eImpulse);
+    const velocityPlus = this.rotateMagneticField(
+      velocityMinus,
       magneticField,
-      halfDt
+      dt
     );
+    particle.velocity = velocityPlus.add(eImpulse);
 
     // Position update
     particle.position.add(particle.velocity.clone().multiplyScalar(dt));

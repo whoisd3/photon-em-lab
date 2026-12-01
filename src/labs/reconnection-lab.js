@@ -2,13 +2,9 @@
  * Magnetic Reconnection Laboratory
  * 
  * Interactive demonstration of magnetic reconnection in a simplified geometry.
- * This laboratory demonstrates:
- * - Opposing magnetic field configuration
- * - Current sheet geometry
- * - X-point magnetic topology
- * - Particle acceleration in reconnection jets
- * - Guide field effects
- * - Asymmetric reconnection
+ * This laboratory demonstrates a prescribed magnetic current-sheet profile,
+ * a legacy asymmetric field option, and test-particle motion. Its line overlays
+ * are schematic; it does not calculate active or self-consistent reconnection.
  * 
  * Model Classification: Prescribed-field test-particle simulation
  * This is NOT a self-consistent MHD or kinetic simulation. It demonstrates
@@ -22,6 +18,7 @@ import {
   ReconnectionFieldConfiguration,
 } from "../physics/electromagnetic-fields.js";
 import { PHYSICAL_CONSTANTS } from "../physics/constants.js";
+import { currentSheetCurrentDensity } from "../physics/reconnection-models.js";
 
 class MagneticReconnectionLaboratory {
   constructor() {
@@ -40,6 +37,7 @@ class MagneticReconnectionLaboratory {
     this.configuration = "symmetric"; // "symmetric" or "asymmetric"
     this.sheetY = 0;
     this.fieldStrength = 0.5; // Tesla
+    this.sheetThickness = 1; // meters in the prescribed model
     this.guideFieldStrength = 0.2; // Tesla
     this.animationScale = 1;
 
@@ -103,8 +101,8 @@ class MagneticReconnectionLaboratory {
       new THREE.Vector3(-1, -0.1, 0),
       0x4444ff
     );
-    // X-point indicator (green)
-    this.createXPointIndicator(group);
+    // Marks the sheet center without implying an X-point topology.
+    this.createSheetCenterMarker(group);
 
     this.sceneManager.registerObject("magnetic-field-reconnection", group);
   }
@@ -145,12 +143,12 @@ class MagneticReconnectionLaboratory {
   }
 
   /**
-   * Create X-point indicator at magnetic null
+   * Mark the sheet center without labeling it as an X-point
    */
-  createXPointIndicator(group) {
-    const geometry = new THREE.IcosahedronGeometry(0.3, 2);
+  createSheetCenterMarker(group) {
+    const geometry = new THREE.IcosahedronGeometry(0.18, 1);
     const material = new THREE.MeshBasicMaterial({
-      color: 0x00ff00,
+      color: 0xb58cff,
       wireframe: true,
       transparent: true,
       opacity: 0.6,
@@ -254,6 +252,8 @@ class MagneticReconnectionLaboratory {
       return ReconnectionFieldConfiguration.harrisCurrentSheet({
         sheetY: this.sheetY,
         fieldStrength: this.fieldStrength,
+        sheetThickness: this.sheetThickness,
+        guideField: this.guideFieldStrength,
       }).bField(position);
     } else {
       return ReconnectionFieldConfiguration.asymmetricReconnection({
@@ -318,6 +318,39 @@ class MagneticReconnectionLaboratory {
         if (speedOutput) speedOutput.textContent = `${this.animationScale.toFixed(2)}×`;
       });
     }
+
+    const thicknessInput = document.getElementById("sheet-thickness");
+    const thicknessOutput = document.getElementById("sheet-thickness-value");
+    if (thicknessInput) {
+      thicknessInput.addEventListener("input", () => {
+        this.sheetThickness = Number(thicknessInput.value);
+        if (thicknessOutput) {
+          thicknessOutput.textContent = `${this.sheetThickness.toFixed(2)} m`;
+        }
+        this.updateCurrentDensity();
+      });
+    }
+
+    [guideInput, strengthInput].forEach((input) => {
+      input?.addEventListener("input", () => this.updateCurrentDensity());
+    });
+    asymmetricInput?.addEventListener("change", () => this.updateCurrentDensity());
+    this.updateCurrentDensity();
+  }
+
+  updateCurrentDensity() {
+    const display = document.getElementById("reconnection-current-density");
+    if (!display) return;
+    if (this.configuration !== "symmetric") {
+      display.textContent = "Jz diagnostic is available for the symmetric tanh current-sheet preset only.";
+      return;
+    }
+    const currentDensity = currentSheetCurrentDensity(0, {
+      sheetY: this.sheetY,
+      fieldStrength: this.fieldStrength,
+      sheetThickness: this.sheetThickness,
+    });
+    display.textContent = `Center-sheet Jz = ${currentDensity.toExponential(3)} A/m² (from −(1/μ₀) dBx/dy).`;
   }
 
   /**

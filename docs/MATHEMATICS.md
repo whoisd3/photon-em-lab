@@ -73,3 +73,63 @@ sources, boundaries, polarization mixtures, material dispersion, quantum
 measurement, reconnection, or gravity. The visualization is not a Maxwell
 solver and should not be used to calculate physical field strengths or
 experimental predictions from screen measurements.
+
+## Nonrelativistic test-particle motion
+
+The particle modules use the Lorentz force in prescribed fields:
+
+```text
+dv/dt = (q/m)(E + v × B)
+dx/dt = v
+```
+
+The Boris update splits the electric impulse around the magnetic rotation.
+With `v⁻ = vⁿ + (qE/m)Δt/2`, `t = (qB/m)Δt/2`,
+`s = 2t/(1 + |t|²)`, and `v' = v⁻ + v⁻ × t`, it computes
+`v⁺ = v⁻ + v' × s`, then `vⁿ⁺¹ = v⁺ + (qE/m)Δt/2`. The position is advanced
+using `vⁿ⁺¹`. The implementation is in
+[particle-integrator.js](../src/physics/particle-integrator.js).
+
+This nonrelativistic test-particle method does not let particles change the
+fields. Its magnetic-only rotation preserves speed up to floating-point
+roundoff, but finite-step gyro phase is approximate. See
+[the automated tests](../tests/particle-integrator.test.js); they are
+dimensionless method checks, not physical plasma validation.
+
+## Prescribed symmetric current sheet
+
+The symmetric reconnection preset defines
+
+```text
+Bx(y) = B₀ tanh((y − y₀)/δ)
+By = 0
+Bz = Bg
+Jz(y) = −(1/μ₀) dBx/dy
+      = −B₀/(μ₀δ) sech²((y − y₀)/δ)
+```
+
+Here `B₀` and `Bg` are in tesla, `y₀` and `δ` are in meters, and `Jz` is in
+A/m². The center-sheet diagnostic uses `y = y₀`, giving
+`Jz(y₀) = −B₀/(μ₀δ)`. The calculation is implemented in
+[reconnection-models.js](../src/physics/reconnection-models.js).
+
+This is a static prescribed field, not a pressure-balanced equilibrium or an
+active reconnection solution. The electric field in the current reconnection
+view is zero; its field-line overlays are explicitly schematic.
+
+## Double-well symmetry comparison
+
+The symmetry model uses the one-dimensional potential
+
+```text
+V(x) = −(α/2)x² + (β/4)x⁴ + λx.
+```
+
+For `α > 0`, `β > 0`, and `λ = 0`, the minima are at
+`x = ±√(α/β)`. A nonzero `λ` explicitly tilts the potential. For sampled
+reference and modified scalar models, the displayed RMS deviation is
+`sqrt(mean((f_modified − f_reference)²))`; the mean absolute deviation is
+reported separately by the shared analysis utility in
+[symmetry-analysis.js](../src/physics/symmetry-analysis.js). These model
+comparisons do not, on their own, establish spontaneous symmetry breaking or a
+universal complexity measure.

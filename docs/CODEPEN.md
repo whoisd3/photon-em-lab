@@ -1,4 +1,11 @@
-# Using PHOTON in CodePen
+# Legacy CodePen Guide — Not Supported in PHOTON 3.0
+
+> **This guide is retained only as a historical document.** CodePen setup and
+> troubleshooting are not supported for PHOTON 3.0. Use the local HTTP server
+> instructions in the repository README or the existing GitHub Pages workflow.
+
+The instructions below describe the older PHOTON v2.0 setup and may no longer
+work. Do not use them as a PHOTON 3.0 deployment path.
 
 This guide explains how to run PHOTON v2.0 in CodePen for quick experimentation without installing Node.js or running a local development server.
 

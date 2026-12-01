@@ -6,6 +6,7 @@
  */
 
 import * as THREE from "three";
+import { currentSheetMagneticField } from "./reconnection-models.js";
 
 export class AnalyticalFieldProvider {
   /**
@@ -165,23 +166,22 @@ export class ReconnectionFieldConfiguration {
    * @returns {object} { eField(pos, time), bField(pos, time) }
    */
   static harrisCurrentSheet(params = {}) {
-    const sheetY = params.sheetY || 0;
-    const fieldStrength = params.fieldStrength || 0.5;
-    const pressure = params.pressure || 0.1;
+    const sheetY = params.sheetY ?? 0;
+    const fieldStrength = params.fieldStrength ?? 0.5;
+    const sheetThickness = params.sheetThickness ?? 1;
+    const guideField = params.guideField ?? 0;
 
-    // Magnetic field: opposing on either side of sheet
     const bField = (position) => {
-      if (position.y > sheetY) {
-        return new THREE.Vector3(fieldStrength, 0, 0);
-      } else {
-        return new THREE.Vector3(-fieldStrength, 0, 0);
-      }
+      const field = currentSheetMagneticField(position.y, {
+        sheetY,
+        fieldStrength,
+        sheetThickness,
+        guideField,
+      });
+      return new THREE.Vector3(field.x, field.y, field.z);
     };
 
-    // Electric field: can be prescribed as driving force
-    const eField = (position, time) => {
-      return new THREE.Vector3(0, 0, 0); // Can be modified to include perturbation
-    };
+    const eField = () => new THREE.Vector3();
 
     return { eField, bField };
   }
@@ -192,9 +192,9 @@ export class ReconnectionFieldConfiguration {
    * @returns {object} { eField(pos, time), bField(pos, time) }
    */
   static asymmetricReconnection(params = {}) {
-    const sheetY = params.sheetY || 0;
-    const fieldStrengthGuide = params.fieldStrengthGuide || 0.3; // Guide field
-    const fieldStrengthAsymmetry = params.fieldStrengthAsymmetry || 0.5; // Asymmetric component
+    const sheetY = params.sheetY ?? 0;
+    const fieldStrengthGuide = params.fieldStrengthGuide ?? 0.3;
+    const fieldStrengthAsymmetry = params.fieldStrengthAsymmetry ?? 0.5;
 
     const bField = (position) => {
       const ySide = position.y > sheetY ? 1 : -1;

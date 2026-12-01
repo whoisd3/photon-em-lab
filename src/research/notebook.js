@@ -4,7 +4,7 @@
  * Provides local browser-based research notebook with experiment capture,
  * hypotheses, observations, and mathematical notes.
  * 
- * All data is stored locally in browser storage (IndexedDB).
+ * All data is stored locally in browser localStorage.
  * No cloud synchronization or server storage.
  */
 

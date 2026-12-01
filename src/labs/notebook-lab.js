@@ -8,6 +8,11 @@
 
 import ResearchNotebook from "../research/notebook.js";
 import ResearchReferences from "../research/references.js";
+import { createExperimentConfiguration } from "../research/experiment-config.js";
+import {
+  ADDITIONAL_PLATFORM_QUESTIONS,
+  ORIGINAL_RESEARCH_QUESTIONS,
+} from "../research/questions.js";
 
 class ResearchNotebookLaboratory {
   constructor() {
@@ -107,14 +112,21 @@ class ResearchNotebookLaboratory {
     // Update research questions
     const questionsDiv = document.getElementById("research-questions-list");
     if (questionsDiv) {
-      const questions = this.getResearchQuestions();
-      questionsDiv.innerHTML = questions.map((q) => `
-        <div class="question-item">
-          <h4>${q.question}</h4>
-          <p>${q.description}</p>
-          <div class="entry-meta">Labs: ${q.relatedLabs.map((l) => l.replace("-", " ")).join(", ")}</div>
-        </div>
-      `).join("");
+      const renderQuestions = (heading, questions) => `
+        <section>
+          <h4>${heading}</h4>
+          ${questions.map((question) => `
+            <article class="question-item">
+              <h4>${this.escapeHtml(question.question)}</h4>
+              <p>${this.escapeHtml(question.description)}</p>
+              <div class="entry-meta">Labs: ${this.escapeHtml(question.relatedLabs.map((lab) => lab.replace("-", " ")).join(", "))}</div>
+            </article>
+          `).join("")}
+        </section>
+      `;
+      questionsDiv.innerHTML =
+        renderQuestions("Original research questions — wording preserved", ORIGINAL_RESEARCH_QUESTIONS) +
+        renderQuestions("Additional PHOTON research prompts", ADDITIONAL_PLATFORM_QUESTIONS);
     }
 
     const entriesDiv = document.getElementById("entries-list");
@@ -165,25 +177,67 @@ class ResearchNotebookLaboratory {
     const title = prompt("Experiment title:", "");
     if (!title) return;
 
-    // Capture current state from active lab
-    const parameters = {
-      timestamp: new Date().toISOString(),
-      userAgent: navigator.userAgent,
-      viewport: {
-        width: window.innerWidth,
-        height: window.innerHeight,
-      },
-    };
+    const laboratory = this.state.currentLab || "wave-lab";
+    if (laboratory === "notebook" || laboratory === "references") {
+      alert("Open a simulation laboratory before capturing its configuration.");
+      return;
+    }
+    const labContainer = document.getElementById(`lab-${laboratory}`);
+    if (!labContainer) {
+      throw new Error(`Cannot capture controls for unknown laboratory "${laboratory}".`);
+    }
+
+    const parameters = {};
+    for (const control of labContainer.querySelectorAll(
+      "input[id], select[id], textarea[id]"
+    )) {
+      if (control.closest(".hidden") || ["file", "button", "submit", "reset"].includes(control.type)) {
+        continue;
+      }
+
+      const value = control.type === "checkbox"
+        ? control.checked
+        : ["number", "range"].includes(control.type)
+          ? (control.value === "" ? null : Number(control.value))
+          : control.value;
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        throw new Error(`Cannot capture non-finite value from "${control.id}".`);
+      }
+      parameters[control.id] = {
+        value,
+        inputType: control.type || control.tagName.toLowerCase(),
+        displayedValue: Array.from(
+          labContainer.querySelectorAll("output[for]")
+        ).find((output) => output.htmlFor === control.id)?.textContent.trim() ?? "",
+      };
+    }
+
+    const capturedAt = new Date().toISOString();
+    const modelConfiguration = createExperimentConfiguration({
+      modelId: laboratory,
+      capturedAt,
+      controls: parameters,
+      sharedPhysics: { ...this.state.physics },
+    });
 
     this.notebook.captureExperiment({
       title,
-      laboratory: this.state.currentLab || "notebook",
-      parameters,
-      results: { captured: true, time: new Date().toISOString() },
-      observations: "Experiment state captured from active laboratory",
+      laboratory,
+      parameters: {
+        schemaVersion: modelConfiguration.schemaVersion,
+        capturedAt,
+        controls: modelConfiguration.controls,
+        sharedPhysics: { ...this.state.physics },
+      },
+      modelConfiguration,
+      results: {
+        status: "not-captured",
+        reason: "This laboratory does not expose structured diagnostic measurements for notebook capture yet.",
+      },
+      observations: "Configuration snapshot saved; no live measurement results were captured.",
     });
 
-    alert("Experiment state captured!");
+    alert("Configuration snapshot saved. Live measurements and random particle states are not included.");
     this.updateNotebookDisplay();
   }
 
@@ -314,44 +368,7 @@ class ResearchNotebookLaboratory {
    * Get available research questions
    */
   getResearchQuestions() {
-    return [
-      {
-        id: 1,
-        question:
-          "How does the complexity of a physical model relate to its ability to describe observed phenomena?",
-        description:
-          "Investigate whether additional model complexity consistently improves representation accuracy.",
-        relatedLabs: ["symmetry-lab", "particle-lab"],
-        status: "active",
-      },
-      {
-        id: 2,
-        question:
-          "What are the scaling relationships in collisionless magnetic reconnection?",
-        description:
-          "Explore how reconnection rate depends on plasma beta, guide field strength, and collisionality.",
-        relatedLabs: ["reconnection-lab", "mms-lab"],
-        status: "active",
-      },
-      {
-        id: 3,
-        question:
-          "How do multi-scale measurements constrain kinetic plasma physics models?",
-        description:
-          "Analyze whether constellation-based gradient measurements improve model validation.",
-        relatedLabs: ["particle-lab", "mms-lab"],
-        status: "active",
-      },
-      {
-        id: 4,
-        question:
-          "What is the relationship between symmetry breaking and emergent complexity?",
-        description:
-          "Investigate how explicit and spontaneous symmetry breaking lead to new dynamical regimes.",
-        relatedLabs: ["symmetry-lab", "reconnection-lab"],
-        status: "active",
-      },
-    ];
+    return [...ORIGINAL_RESEARCH_QUESTIONS, ...ADDITIONAL_PLATFORM_QUESTIONS];
   }
 
   /**

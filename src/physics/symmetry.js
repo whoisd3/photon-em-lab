@@ -6,6 +6,10 @@
  */
 
 import * as THREE from "three";
+import {
+  classifySymmetryBreaking,
+  measureFunctionDeviation,
+} from "./symmetry-analysis.js";
 
 /**
  * Symmetric reference configuration
@@ -161,28 +165,10 @@ export class PerturbationAnalysis {
    * @returns {object} Deviation metrics
    */
   static measureDeviation(reference, perturbed) {
-    const samples = 100;
-    let maxDeviation = 0;
-    let totalDeviation = 0;
-    const deviations = [];
-
-    for (let i = 0; i < samples; i++) {
-      const x = -3 + (6 * i) / (samples - 1);
-      const refV = reference.potential(x);
-      const pertV = perturbed.potential(x);
-      const deviation = Math.abs(refV - pertV);
-
-      maxDeviation = Math.max(maxDeviation, deviation);
-      totalDeviation += deviation;
-      deviations.push({ x, deviation });
-    }
-
-    return {
-      maxDeviation,
-      rmsDeviation: Math.sqrt(totalDeviation / samples),
-      meanDeviation: totalDeviation / samples,
-      deviations,
-    };
+    return measureFunctionDeviation(
+      (x) => reference.potential(x),
+      (x) => perturbed.potential(x)
+    );
   }
 
   /**
@@ -207,7 +193,7 @@ export class PerturbationAnalysis {
         asymmetryCoefficient: brokenAnalysis.asymmetryCoefficient,
       },
       deviation: deviation.rmsDeviation,
-      type: brokenAnalysis.asymmetryCoefficient !== 0 ? "explicit" : "spontaneous",
+      type: classifySymmetryBreaking(brokenAnalysis.asymmetryCoefficient),
       hasMultipleMinima:
         broken.findCriticalPoints().length > symmetric.findCriticalPoints().length,
     };

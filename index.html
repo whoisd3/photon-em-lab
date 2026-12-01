@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050810">
-  <meta name="description" content="PHOTON v2.0 — An interactive multiscale electromagnetic research laboratory.">
-  <title>PHOTON v2.0 — Electromagnetic Research Laboratory</title>
+  <meta name="description" content="PHOTON 3.0 — An interactive computational mathematics and scientific research workbench.">
+  <title>PHOTON 3.0 — Computational Mathematics & Scientific Research Workbench</title>
   <link rel="stylesheet" href="./style.css">
   <!-- Import map for modern Three.js ES module. -->
   <script type="importmap">
@@ -20,7 +20,7 @@
   <!-- HTML describes the content; CSS styles it and JavaScript connects these controls to the scene. -->
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Photon laboratory home"><span class="brand-mark">✳</span><span>PHOTON <small id="topbar-lab"> / WAVE LAB</small></span></a>
+      <a class="brand" href="#" aria-label="Photon research workbench home"><span class="brand-mark">✳</span><span>PHOTON <small id="topbar-lab"> / WORKBENCH</small></span></a>
       <nav class="topbar-nav" aria-label="Laboratory sections">
         <button class="nav-button" data-lab="wave-lab" aria-label="Wave Laboratory">Wave Lab</button>
         <button class="nav-button" data-lab="particle-lab" aria-label="Particle Dynamics Lab">Particles</button>
@@ -30,7 +30,7 @@
         <button class="nav-button" data-lab="notebook" aria-label="Research Notebook">Notebook</button>
         <button class="nav-button" data-lab="references" aria-label="References and Mathematics">References</button>
       </nav>
-      <div class="topbar-right"><span class="status-dot"></span> RESEARCH LABORATORY <span class="header-divider"></span> <a href="docs/LEARNING-GUIDE.md">GUIDE ↗</a></div>
+      <div class="topbar-right"><span class="status-dot"></span> SCIENTIFIC RESEARCH WORKBENCH <span class="header-divider"></span> <a href="docs/LEARNING-GUIDE.md">GUIDE ↗</a></div>
     </header>
 
     <main>
@@ -112,14 +112,16 @@
         </div>
       </div>
       <div class="lab-container hidden" id="lab-reconnection-lab">
-        <div class="intro"><div><p class="eyebrow"><span>03</span> / MAGNETIC RECONNECTION</p><h1>Restructure field topology<span>.</span></h1><p>Compare symmetric and asymmetric prescribed-field reconnection models.</p></div></div>
+        <div class="intro"><div><p class="eyebrow"><span>03</span> / PRESCRIBED MAGNETIC GEOMETRY</p><h1>Explore a current sheet<span>.</span></h1><p>Compare prescribed symmetric and asymmetric magnetic-field configurations. This is not a self-consistent reconnection simulation; displayed field lines are schematic and the prescribed electric field is zero.</p></div></div>
         <div class="lab-workspace">
-          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">PRESCRIBED-FIELD MODEL</p><h2>Current sheet</h2></div></div><div id="lab-reconnection-visual-host" class="scene-container visual-host"></div></section>
+          <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">PRESCRIBED-FIELD MODEL</p><h2>Current sheet</h2></div><span class="live-badge">SCHEMATIC LINES · CENTER IS NOT AN X-POINT</span></div><div id="lab-reconnection-visual-host" class="scene-container visual-host"></div></section>
           <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">CONFIGURATION</p><h2>Reconnection controls</h2></div></div><div class="controls-content">
             <label class="toggle-row" for="reconnection-asymmetric"><span>Asymmetric mode</span><input id="reconnection-asymmetric" type="checkbox"></label>
             <div class="control"><div class="control-label"><label for="guide-field">Guide field</label><output id="guide-field-value">0.20 T</output></div><input id="guide-field" type="range" min="0" max="1" step="0.05" value="0.20"></div>
             <div class="control"><div class="control-label"><label for="reconnection-strength">Sheet strength</label><output id="reconnection-strength-value">0.50 T</output></div><input id="reconnection-strength" type="range" min="0.1" max="2" step="0.05" value="0.50"></div>
-            <div class="control"><div class="control-label"><label for="reconnection-speed">Flow speed</label><output id="reconnection-speed-value">1.00×</output></div><input id="reconnection-speed" type="range" min="0" max="3" step="0.05" value="1"></div>
+            <div class="control"><div class="control-label"><label for="sheet-thickness">Sheet thickness δ</label><output id="sheet-thickness-value">1.00 m</output></div><input id="sheet-thickness" type="range" min="0.25" max="4" step="0.05" value="1"></div>
+            <div class="control"><div class="control-label"><label for="reconnection-speed">Animation speed</label><output id="reconnection-speed-value">1.00×</output></div><input id="reconnection-speed" type="range" min="0" max="3" step="0.05" value="1"></div>
+            <p id="reconnection-current-density" class="stats-display" aria-live="polite"></p>
             <div class="actions"><button id="reconnection-reset" class="secondary-button" type="button">Reset model</button></div>
           </div></aside>
         </div>
@@ -154,10 +156,21 @@
         <div class="intro">
           <div><p class="eyebrow"><span>06</span> &nbsp; / &nbsp; RESEARCH INFRASTRUCTURE</p>
             <h1>Your research journal<span>.</span></h1>
-            <p>Record hypotheses, observations, and findings. Capture experiment states and export your data.</p>
+            <p>Record hypotheses, observations, and findings. Capture visible control configurations and export notebook records.</p>
           </div>
           <div class="intro-note"><span class="orbit-icon">◎</span><div>LOCAL BROWSER STORAGE<br><strong>NO SERVER REQUIRED</strong></div></div>
         </div>
+
+        <section class="research-foundation panel" aria-labelledby="research-foundation-title">
+          <div class="panel-heading">
+            <div><p class="section-kicker">RESEARCH FOUNDATION</p><h2 id="research-foundation-title">Continue Your Research</h2></div>
+          </div>
+          <div class="panel-content">
+            <p><strong>Bobry'El C. Jones</strong> — Mathematician &amp; Research Contributor</p>
+            <p><strong>David Davis III</strong> — Creative Technologist &amp; Lead Developer; Human-Computer Interaction, UX Design &amp; Interactive Scientific Visualization.</p>
+            <p>PHOTON is an educational research workbench, not an official NASA product, peer-reviewed scientific discovery, or validated professional computational physics package. MMS data shown by the current explorer are synthetic.</p>
+          </div>
+        </section>
 
         <div class="workspace">
           <section class="text-panel panel" aria-labelledby="notebook-title">
@@ -205,7 +218,7 @@
         <div class="intro">
           <div><p class="eyebrow"><span>07</span> &nbsp; / &nbsp; DOCUMENTATION</p>
             <h1>References and mathematics<span>.</span></h1>
-            <p>Scientific sources, mathematical foundations, and derivations for every concept in PHOTON v2.0.</p>
+            <p>Scientific sources, mathematical foundations, and derivations for the models currently implemented in PHOTON 3.0.</p>
           </div>
           <div class="intro-note"><span class="orbit-icon">◎</span><div>EDUCATIONAL RESOURCES<br><strong>LEARN THE PHYSICS</strong></div></div>
         </div>
@@ -245,7 +258,7 @@
         </div>
       </div>
     </main>
-    <footer><span><span class="brand-mark">✳</span> PHOTON <span class="footer-muted"> / &nbsp; A LABORATORY FOR CURIOUS MINDS</span></span><span>BUILT FOR LEARNING &nbsp; · &nbsp; <a href="docs/EXPERIMENTS.md">EXPERIMENTS ↗</a></span></footer>
+    <footer><span><span class="brand-mark">✳</span> PHOTON 3.0 <span class="footer-muted"> / &nbsp; COMPUTATIONAL MATHEMATICS &amp; SCIENTIFIC RESEARCH</span></span><span>BUILT FOR LEARNING &nbsp; · &nbsp; <a href="docs/EXPERIMENTS.md">EXPERIMENTS ↗</a></span></footer>
   </div>
   <!-- Load the application as an ES module. The import map resolves Three.js. -->
   <script type="module" src="./app.js"></script>

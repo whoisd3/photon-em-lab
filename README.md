@@ -1,63 +1,65 @@
-# PHOTON v2.0 — Electromagnetic Research Laboratory
+# PHOTON 3.0 — Computational Mathematics & Scientific Research Workbench
 
-PHOTON v2.0 is a comprehensive, interactive multiscale electromagnetic research laboratory built for educators and physics learners. Explore the visible-light electromagnetic spectrum, charged particle dynamics, magnetic reconnection, symmetry and complexity, NASA's MMS spacecraft mission, and use a local research notebook to record discoveries.
+PHOTON is an educational computational mathematics and scientific research workbench for exploring electromagnetic fields, particle dynamics, prescribed magnetic geometries, symmetry, and synthetic multiscale measurements. Models are exploratory and their assumptions and limitations must be considered; the MMS explorer does not show spacecraft observations.
 
 ## 🔬 What is PHOTON?
 
-PHOTON is not a game—it's a **research laboratory**. Each section (laboratory) lets you:
+PHOTON is an educational research workbench. Its current sections are still
+separate focused labs; the shared-renderer architecture is being consolidated
+into reproducible research workflows.
 
 - **Visualize** electromagnetic phenomena with interactive Three.js 3D graphics
-- **Calculate** exact physical quantities (wavelength, photon energy, plasma frequency)
+- **Calculate** selected physical quantities (wavelength, photon energy)
 - **Experiment** with sliders and parameters to build physical intuition
 - **Document** hypotheses, observations, and findings in a local research notebook
 - **Reference** mathematical derivations and scientific literature
 
-No installation required. No backend server. No API keys. Just open `index.html` in a modern web browser.
+No installation is required to run the browser application. No backend server or API keys are used. Open `index.html` through a local HTTP server in a modern browser.
 
-## 🧪 Seven Interactive Laboratories
+## 🧪 Existing Research Views
 
-The 3D laboratories share one canvas. Switch tabs to explore each scene; drag
-the canvas to orbit and use the mouse wheel to zoom.
+The 3D laboratory views currently share one canvas. Their scientific scope is
+limited to the models described below; visual output should not be read as a
+self-consistent plasma simulation.
 
 | Lab | Focus | Key Concepts |
 |-----|-------|--------------|
-| **01 Wave** | Electromagnetic spectrum | Frequency ↔ wavelength, phase, polarization |
-| **02 Particles** | Charged particle dynamics | Lorentz force, gyromotion, E×B drift |
-| **03 Reconnection** | Magnetic field restructuring | Harris current sheet, X-points, particle acceleration |
+| **01 Wave** | Vacuum electromagnetic plane wave | Frequency ↔ wavelength, phase; normalized field rendering |
+| **02 Particles** | Prescribed-field test particles | Lorentz force integration in uniform E/B fields |
+| **03 Reconnection** | Prescribed magnetic geometry | Symmetric tanh current sheet with Jz diagnostic; schematic lines |
 | **04 Symmetry** | Emergent complexity | Symmetry breaking, perturbation analysis |
-| **05 MMS** | Multi-scale measurements | Tetrahedral constellation, gradients, telemetry |
-| **06 Notebook** | Research documentation | Hypothesis tracking, experiment capture, export |
+| **05 MMS** | Synthetic multiscale sampling | Conceptual tetrahedron and synthetic field samples, not telemetry |
+| **06 Notebook** | Research documentation | Notes, metadata capture, local export |
 | **07 References** | Mathematical foundations | Equations, constants, scientific literature |
 
-## 📊 Key Features
+## 📊 Current Capabilities
 
 ### Wave Laboratory
-- Real-time electromagnetic wave visualization (400–790 THz visible light range)
+- Analytical electromagnetic wave visualization (400–790 THz visible light range)
 - Independent electric field (blue, Y-axis) and magnetic field (orange, Z-axis)
 - Live calculations: wavelength, photon energy, angular frequency, wave number
 - Frequency slider, amplitude control, phase adjustment, animation speed
-- Decorative glowing particle density (0–3000 particles)
+- Decorative background points (not photons or field carriers)
 - Visible spectrum color indicator
 - Reduced-motion accessibility support
 
 ### Particle Dynamics Laboratory
 - Boris integration algorithm for charged particle motion
-- Separate electron (mass m_e) and ion (mass m_p) populations
+- Electron and proton test particles in prescribed fields
 - Lorentz force: F = q(E + v × B)
 - Gyromotion observation around magnetic field lines
-- E×B drift in crossed fields (velocity independent of q and m!)
-- Plasma frequency and Debye length calculations
+- No self-consistent field feedback or plasma-density model
 - Configurable magnetic and electric field strengths
-- Elastic boundary conditions
+- Inelastic reflective boundaries
 
 ### Magnetic Reconnection Laboratory
 - Harris current sheet configuration (standard reconnection research model)
 - Prescribed-field test-particle approximation
-- Particle acceleration at magnetic null (X-point)
+- No modeled reconnection electric field or reconnection-driven particle acceleration
 - Symmetric vs. asymmetric reconnection modes
 - Guide field strength parameter
-- Real-time particle outflow diagnostics
-- Reference to NASA MMS mission observations
+- Animation-speed control (not a plasma-flow parameter)
+- NASA MMS is a scientific context only; no observations are loaded
 
 ### Symmetry & Complexity Laboratory
 - Double-well potential visualization (canonical symmetry-breaking system)
@@ -69,20 +71,19 @@ the canvas to orbit and use the mouse wheel to zoom.
 
 ### MMS Spacecraft Explorer
 - Tetrahedral constellation formation (4 spacecraft)
-- Gradient and divergence measurements across formation
+- Simplified synthetic field measurements across the formation
 - Field-aligned coordinate transformation
-- Validation of ∇·B ≈ 0 (divergence-free constraint)
-- Realistic MMS mission parameters
-- Formation-size adjustment (10–50 m inter-spacecraft distance)
-- Reference to actual magnetospheric reconnection
+- Gradient estimates are educational approximations, not a validated MMS four-point analysis
+- All generated MMS values are synthetic
+- Formation-size adjustment in the visualization (not a flight configuration)
 
 ### Research Notebook
 - Local browser-based data storage (no server required)
 - Entry types: hypothesis, observation, calculation, finding
 - Tag system for organization
-- Experiment state capture from active laboratories
+- Experiment metadata capture; not yet a full reproducible simulation state
 - Export formats: JSON, CSV, Markdown
-- 4 research questions for investigation
+- Four original research questions, preserved verbatim, plus separate supplemental prompts
 - Storage statistics and progress tracking
 
 ### References & Mathematics
@@ -117,13 +118,13 @@ m_p = 1.67262192369e-27 kg
 - Angular frequency: 3.141593 × 10^15 rad/s ✓
 - Wave number: 1.048 × 10^7 rad/m ✓
 
-See [MATHEMATICS.md](docs/MATHEMATICS.md), [SCIENTIFIC-ASSUMPTIONS.md](docs/SCIENTIFIC-ASSUMPTIONS.md), and [VALIDATION.md](docs/VALIDATION.md) for comprehensive validation results.
+See [MATHEMATICS.md](docs/MATHEMATICS.md), [SCIENTIFIC-ASSUMPTIONS.md](docs/SCIENTIFIC-ASSUMPTIONS.md), [VALIDATION.md](VALIDATION.md), and the [PHOTON 3.0 source audit](docs/PHOTON-3-AUDIT.md) for model scope and current verification limits.
 
 ## 🚀 Quick Start
 
 ### No Installation Required
 
-PHOTON v2.0 is pure HTML, CSS, and ES modules. No build step, no npm, no Node.js.
+PHOTON is pure HTML, CSS, and ES modules. No build step or npm installation is required to run the application. Node.js is used only for the focused automated tests.
 
 **Option 1: Open locally**
 ```bash
@@ -139,12 +140,12 @@ python3 -m http.server 8000
 **Option 2: GitHub Pages**
 - Push to your repository
 - Enable GitHub Pages in Settings → Pages
-- Choose "Deploy from branch" (main/docs folder)
+- Choose "Deploy from branch" and select `main` with the `/ (root)` folder, where `index.html` is located
 
-**Option 3: CodePen**
-- See [CODEPEN.md](docs/CODEPEN.md) for step-by-step instructions
-- Use CodePen's package manager to add Three.js 0.160.0
-- Paste HTML/CSS/simplified JavaScript
+**Automated tests**
+```bash
+node --test tests/*.test.js
+```
 
 ## 📚 Learning Resources
 
@@ -154,7 +155,6 @@ python3 -m http.server 8000
 | [MATHEMATICS.md](docs/MATHEMATICS.md) | Detailed mathematical derivations, formulas, reference values |
 | [SCIENTIFIC-ASSUMPTIONS.md](docs/SCIENTIFIC-ASSUMPTIONS.md) | Model classifications, limitations, what PHOTON doesn't simulate |
 | [VALIDATION.md](docs/VALIDATION.md) | Numerical validation, accuracy analysis, QA checklist |
-| [CODEPEN.md](docs/CODEPEN.md) | Instructions for CodePen setup and customization |
 
 ## 🏗️ Architecture
 
@@ -198,7 +198,6 @@ photon-em-lab/
 │   ├── MATHEMATICS.md            # Mathematical reference
 │   ├── SCIENTIFIC-ASSUMPTIONS.md # Model classifications
 │   ├── VALIDATION.md             # Numerical validation
-│   └── CODEPEN.md                # CodePen setup
 │
 └── README.md                      # This file
 ```
@@ -278,7 +277,7 @@ We welcome contributions! Please:
 
 ## 📄 License
 
-PHOTON v2.0 is licensed under the MIT License. See LICENSE file for details.
+PHOTON is licensed under the MIT License. See LICENSE file for details.
 
 ## 🔗 References
 
@@ -290,7 +289,9 @@ PHOTON v2.0 is licensed under the MIT License. See LICENSE file for details.
 
 ## 💡 Credits
 
-**PHOTON v2.0** is built as an educational tool for exploring electromagnetic phenomena through interactive visualization and rigorous physical validation. It represents the culmination of pedagogical research into how complex physics concepts can be made accessible and engaging through modern web technologies.
+**PHOTON** is an evolving educational tool for exploring mathematical models and
+scientific visualization. It is not a validated professional computational
+physics package or a source of peer-reviewed scientific findings.
 
 ---
 
