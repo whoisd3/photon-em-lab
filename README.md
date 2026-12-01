@@ -1,5 +1,7 @@
 # PHOTON 3.0 — Computational Mathematics & Scientific Research Workbench
 
+🌐 **[Live on GitHub Pages](https://whoisd3.github.io/photon-em-lab/)** — Open in browser now!
+
 PHOTON is an educational computational mathematics and scientific research workbench for exploring electromagnetic fields, particle dynamics, prescribed magnetic geometries, symmetry, and synthetic multiscale measurements. Models are exploratory and their assumptions and limitations must be considered; the MMS explorer does not show spacecraft observations.
 
 ## 🔬 What is PHOTON?
