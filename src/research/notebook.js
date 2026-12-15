@@ -9,11 +9,11 @@
  */
 
 export class ResearchNotebook {
-  constructor() {
+  constructor(profileId = "") {
     this.entries = []; // Array of notebook entries
     this.experiments = []; // Array of captured experiments
     this.references = []; // Associated references
-    this.storageKey = "photon-research-notebook-v1";
+    this.storageKey = "photon-research-notebook-v1" + (profileId ? `:${profileId}` : "");
 
     // Load from storage if available
     this.load();
