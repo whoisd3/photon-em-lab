@@ -27,6 +27,7 @@ class ResearchNotebookLaboratory {
 
     // UI state
     this.currentTab = "overview";
+    this.boundRoot = null;
     this.selectedExperiment = null;
   }
 
@@ -47,6 +48,10 @@ class ResearchNotebookLaboratory {
    * Set up HTML UI controls
    */
   setupUI() {
+    const root = document.getElementById("lab-notebook");
+    if (!root || root === this.boundRoot) return;
+    this.boundRoot = root;
+    this.setupLocalProfiles();
     // Wire up notebook control buttons
     const btnAddEntry = document.getElementById("btn-add-entry");
     if (btnAddEntry) {
@@ -67,12 +72,18 @@ class ResearchNotebookLaboratory {
         const titleInput = document.getElementById("entry-title");
         const contentInput = document.getElementById("entry-content");
         if (!titleInput?.value.trim() || !contentInput?.value.trim()) return;
-        this.notebook.addEntry({
+        const saved = this.notebook.addEntry({
           title: titleInput.value.trim(),
           type,
           content: contentInput.value.trim(),
           laboratory: this.state?.currentLab || "notebook",
         });
+        const status = document.getElementById("notebook-entry-status");
+        if (!saved) {
+          if (status) status.textContent = "Could not save this note in your browser. Your draft is still here; copy it or retry.";
+          return;
+        }
+        if (status) status.textContent = "";
         entryForm.reset();
         entryForm.classList.add("hidden");
         this.updateNotebookDisplay();
@@ -80,6 +91,8 @@ class ResearchNotebookLaboratory {
     }
     if (cancelEntry) {
       cancelEntry.addEventListener("click", () => {
+        const status = document.getElementById("notebook-entry-status");
+        if (status) status.textContent = "";
         entryForm?.reset();
         entryForm?.classList.add("hidden");
       });
@@ -105,7 +118,7 @@ class ResearchNotebookLaboratory {
         <strong>Your research progress:</strong><br>
         • ${stats.entries} entries • ${stats.breakdown.hypotheses} hypotheses • ${stats.breakdown.observations} observations<br>
         • ${stats.breakdown.findings} findings • ${stats.experiments} experiments captured<br>
-        • ${stats.references} references • ${(stats.storage.used / 1024).toFixed(1)} KB storage used
+        • ${stats.references} references • ${(stats.storage.bytesUsed / 1024).toFixed(1)} KB storage used
       `;
     }
 
@@ -149,6 +162,71 @@ class ResearchNotebookLaboratory {
       }
     }
     if (entriesSection) entriesSection.classList.remove("hidden");
+  }
+
+  setupLocalProfiles() {
+    const form = document.getElementById("notebook-profile-form");
+    const choice = document.getElementById("notebook-profile-choice");
+    const status = document.getElementById("notebook-profile-status");
+    const name = document.getElementById("notebook-profile-name");
+    if (!form || !choice || !status || !name) return;
+    const key = "photon-notebook-profiles-v1";
+    let profiles;
+    try {
+      profiles = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(profiles) || profiles.some(p =>
+        !p || !/^[a-z0-9-]+$/.test(p.id) || typeof p.name !== "string"
+      )) throw new Error("Invalid notebook profile list");
+    } catch {
+      status.textContent = "Local profiles are unavailable. Your original journal is unchanged.";
+      form.hidden = true;
+      choice.disabled = true;
+      return;
+    }
+    const addOption = ({id, name}) => choice.add(new Option(name, id));
+    profiles.forEach(addOption);
+    const draftOpen = () => {
+      const entry = document.getElementById("notebook-entry-form");
+      return entry && !entry.classList.contains("hidden");
+    };
+    const switchTo = id => {
+      this.notebook = new ResearchNotebook(id);
+      choice.value = id;
+      this.updateNotebookDisplay();
+      status.textContent = id ? "Local profile selected." : "Original journal selected.";
+    };
+    choice.addEventListener("change", () => {
+      if (draftOpen()) {
+        const active = this.notebook.storageKey.split(":")[1] || "";
+        choice.value = active;
+        status.textContent = "Save or cancel your open note before switching.";
+        return;
+      }
+      switchTo(choice.value);
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (draftOpen()) {
+        status.textContent = "Save or cancel your open note before creating a profile.";
+        return;
+      }
+      const nickname = name.value.trim().slice(0, 40);
+      if (!nickname) return;
+      if (profiles.some(p => p.name.toLowerCase() === nickname.toLowerCase())) {
+        status.textContent = "That nickname is already in use on this browser.";
+        return;
+      }
+      try {
+        const profile = { id: crypto.randomUUID(), name: nickname };
+        localStorage.setItem(key, JSON.stringify([...profiles, profile]));
+        profiles.push(profile);
+        addOption(profile);
+        form.reset();
+        switchTo(profile.id);
+      } catch {
+        status.textContent = "Could not save the profile on this browser.";
+      }
+    });
   }
 
   escapeHtml(value) {
@@ -220,7 +298,7 @@ class ResearchNotebookLaboratory {
       sharedPhysics: { ...this.state.physics },
     });
 
-    this.notebook.captureExperiment({
+    const saved = this.notebook.captureExperiment({
       title,
       laboratory,
       parameters: {
@@ -237,6 +315,10 @@ class ResearchNotebookLaboratory {
       observations: "Configuration snapshot saved; no live measurement results were captured.",
     });
 
+    if (!saved) {
+      alert("Could not save the configuration snapshot in your browser.");
+      return;
+    }
     alert("Configuration snapshot saved. Live measurements and random particle states are not included.");
     this.updateNotebookDisplay();
   }
@@ -421,8 +503,7 @@ class ResearchNotebookLaboratory {
    * Clean up
    */
   async cleanup() {
-    // Save notebook state
-    this.notebook.save();
+    // Mutations save immediately; leaving the lab must not rewrite storage.
   }
 }
 

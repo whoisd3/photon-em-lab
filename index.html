@@ -104,6 +104,7 @@
           <section class="panel lab-stage"><div class="panel-heading"><div><p class="section-kicker">BORIS INTEGRATOR</p><h2>Particle trajectories</h2></div></div><div id="lab-particle-visual-host" class="scene-container visual-host"></div></section>
           <aside class="panel lab-controls"><div class="panel-heading"><div><p class="section-kicker">CONFIGURATION</p><h2>Particle controls</h2></div></div><div class="controls-content">
             <div class="control"><div class="control-label"><label for="particle-density">Particle density</label><output id="particle-density-value">100</output></div><input id="particle-density" type="range" min="20" max="300" step="10" value="100"></div>
+            <p><strong>Controls and equation:</strong> The E and B sliders set uniform field magnitudes in F = q(E + v × B). Electric field is in V/m; magnetic field is displayed in mT and converted to tesla for integration. This lab does not model a magnetopause.</p>
             <div class="control"><div class="control-label"><label for="particle-e-field">Electric field</label><output id="particle-e-field-value">1000 V/m</output></div><input id="particle-e-field" type="range" min="0" max="3000" step="50" value="1000"></div>
             <div class="control"><div class="control-label"><label for="particle-b-field">Magnetic field</label><output id="particle-b-field-value">1 mT</output></div><input id="particle-b-field" type="range" min="0" max="10" step="0.1" value="1"></div>
             <label class="toggle-row" for="particle-trails"><span>Particle trails</span><input id="particle-trails" type="checkbox"></label>
@@ -121,6 +122,7 @@
             <div class="control"><div class="control-label"><label for="reconnection-strength">Sheet strength</label><output id="reconnection-strength-value">0.50 T</output></div><input id="reconnection-strength" type="range" min="0.1" max="2" step="0.05" value="0.50"></div>
             <div class="control"><div class="control-label"><label for="sheet-thickness">Sheet thickness δ</label><output id="sheet-thickness-value">1.00 m</output></div><input id="sheet-thickness" type="range" min="0.25" max="4" step="0.05" value="1"></div>
             <div class="control"><div class="control-label"><label for="reconnection-speed">Animation speed</label><output id="reconnection-speed-value">1.00×</output></div><input id="reconnection-speed" type="range" min="0" max="3" step="0.05" value="1"></div>
+            <p><strong>Controls and model:</strong> Sheet strength scales the reversing field in symmetric mode and sets the asymmetry parameter in legacy asymmetric mode. Guide field supplies the out-of-plane component. Animation speed changes playback, not a plasma-flow parameter. The line overlay is schematic; no magnetopause separatrix or reconnection electric field is solved.</p>
             <p id="reconnection-current-density" class="stats-display" aria-live="polite"></p>
             <div class="actions"><button id="reconnection-reset" class="secondary-button" type="button">Reset model</button></div>
           </div></aside>
@@ -180,6 +182,17 @@
             <div class="panel-content">
               <div id="notebook-overview" class="notebook-section">
                 <h3>Notebook Overview</h3>
+                <div class="notebook-section">
+                  <label for="notebook-profile-choice">Journal profile</label>
+                  <select class="control-select" id="notebook-profile-choice"><option value="">Original journal</option></select>
+                  <form class="inline-form" id="notebook-profile-form">
+                    <label for="notebook-profile-name">New profile nickname</label>
+                    <input id="notebook-profile-name" type="text" maxlength="40" required>
+                    <button class="control-button" type="submit">Create local profile</button>
+                  </form>
+                  <p>Profiles stay in this browser. They do not sync or require sign-in, and anyone using the same browser profile can open them. Export a copy before clearing site data; this lab does not import exported notes. After reloading, choose your nickname to reopen your journal.</p>
+                  <p id="notebook-profile-status" role="status"></p>
+                </div>
                 <p id="notebook-stats" class="stats-display">Loading notebook data...</p>
                 
                 <div class="notebook-controls">
@@ -192,6 +205,7 @@
                   <label>Entry type<select id="entry-type"><option>observation</option><option>hypothesis</option><option>calculation</option><option>finding</option></select></label>
                   <label>Title<input id="entry-title" type="text" maxlength="120" required></label>
                   <label>Content<textarea id="entry-content" rows="4" required></textarea></label>
+                  <p id="notebook-entry-status" role="status"></p>
                   <div class="form-actions"><button class="primary-button" type="submit">Save entry</button><button id="entry-cancel" class="secondary-button" type="button">Cancel</button></div>
                 </form>
               </div>

@@ -9,11 +9,11 @@
  */
 
 export class ResearchNotebook {
-  constructor() {
+  constructor(profileId = "") {
     this.entries = []; // Array of notebook entries
     this.experiments = []; // Array of captured experiments
     this.references = []; // Associated references
-    this.storageKey = "photon-research-notebook-v1";
+    this.storageKey = "photon-research-notebook-v1" + (profileId ? `:${profileId}` : "");
 
     // Load from storage if available
     this.load();
@@ -37,7 +37,10 @@ export class ResearchNotebook {
     };
 
     this.entries.push(newEntry);
-    this.save();
+    if (!this.save()) {
+      this.entries.pop();
+      return null;
+    }
     return newEntry;
   }
 
@@ -62,7 +65,10 @@ export class ResearchNotebook {
     };
 
     this.experiments.push(newExperiment);
-    this.save();
+    if (!this.save()) {
+      this.experiments.pop();
+      return null;
+    }
     return newExperiment;
   }
 
@@ -285,8 +291,10 @@ export class ResearchNotebook {
         lastSaved: new Date().toISOString(),
       };
       localStorage.setItem(this.storageKey, JSON.stringify(data));
+      return true;
     } catch (error) {
       console.error("Failed to save notebook:", error);
+      return false;
     }
   }
 
@@ -322,7 +330,8 @@ export class ResearchNotebook {
    * @returns {object} Statistics
    */
   getStorageStats() {
-    const data = localStorage.getItem(this.storageKey);
+    let data;
+    try { data = localStorage.getItem(this.storageKey); } catch { /* Storage unavailable. */ }
     const bytes = data ? new Blob([data]).size : 0;
     const kb = (bytes / 1024).toFixed(2);
 
