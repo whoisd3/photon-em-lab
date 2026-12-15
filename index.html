@@ -190,7 +190,7 @@
                     <input id="notebook-profile-name" type="text" maxlength="40" required>
                     <button class="control-button" type="submit">Create local profile</button>
                   </form>
-                  <p>Profiles stay in this browser. They do not sync or require sign-in, and anyone using the same browser profile can open them. Export a backup before clearing site data.</p>
+                  <p>Profiles stay in this browser. They do not sync or require sign-in, and anyone using the same browser profile can open them. Export a copy before clearing site data; this lab does not import exported notes. After reloading, choose your nickname to reopen your journal.</p>
                   <p id="notebook-profile-status" role="status"></p>
                 </div>
                 <p id="notebook-stats" class="stats-display">Loading notebook data...</p>
@@ -205,6 +205,7 @@
                   <label>Entry type<select id="entry-type"><option>observation</option><option>hypothesis</option><option>calculation</option><option>finding</option></select></label>
                   <label>Title<input id="entry-title" type="text" maxlength="120" required></label>
                   <label>Content<textarea id="entry-content" rows="4" required></textarea></label>
+                  <p id="notebook-entry-status" role="status"></p>
                   <div class="form-actions"><button class="primary-button" type="submit">Save entry</button><button id="entry-cancel" class="secondary-button" type="button">Cancel</button></div>
                 </form>
               </div>
