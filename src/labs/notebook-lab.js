@@ -27,6 +27,7 @@ class ResearchNotebookLaboratory {
 
     // UI state
     this.currentTab = "overview";
+    this.boundRoot = null;
     this.selectedExperiment = null;
   }
 
@@ -47,6 +48,9 @@ class ResearchNotebookLaboratory {
    * Set up HTML UI controls
    */
   setupUI() {
+    const root = document.getElementById("lab-notebook");
+    if (!root || root === this.boundRoot) return;
+    this.boundRoot = root;
     this.setupLocalProfiles();
     // Wire up notebook control buttons
     const btnAddEntry = document.getElementById("btn-add-entry");
@@ -68,12 +72,18 @@ class ResearchNotebookLaboratory {
         const titleInput = document.getElementById("entry-title");
         const contentInput = document.getElementById("entry-content");
         if (!titleInput?.value.trim() || !contentInput?.value.trim()) return;
-        this.notebook.addEntry({
+        const saved = this.notebook.addEntry({
           title: titleInput.value.trim(),
           type,
           content: contentInput.value.trim(),
           laboratory: this.state?.currentLab || "notebook",
         });
+        const status = document.getElementById("notebook-entry-status");
+        if (!saved) {
+          if (status) status.textContent = "Could not save this note in your browser. Your draft is still here; copy it or retry.";
+          return;
+        }
+        if (status) status.textContent = "";
         entryForm.reset();
         entryForm.classList.add("hidden");
         this.updateNotebookDisplay();
@@ -81,6 +91,8 @@ class ResearchNotebookLaboratory {
     }
     if (cancelEntry) {
       cancelEntry.addEventListener("click", () => {
+        const status = document.getElementById("notebook-entry-status");
+        if (status) status.textContent = "";
         entryForm?.reset();
         entryForm?.classList.add("hidden");
       });
@@ -286,7 +298,7 @@ class ResearchNotebookLaboratory {
       sharedPhysics: { ...this.state.physics },
     });
 
-    this.notebook.captureExperiment({
+    const saved = this.notebook.captureExperiment({
       title,
       laboratory,
       parameters: {
@@ -303,6 +315,10 @@ class ResearchNotebookLaboratory {
       observations: "Configuration snapshot saved; no live measurement results were captured.",
     });
 
+    if (!saved) {
+      alert("Could not save the configuration snapshot in your browser.");
+      return;
+    }
     alert("Configuration snapshot saved. Live measurements and random particle states are not included.");
     this.updateNotebookDisplay();
   }
@@ -487,8 +503,7 @@ class ResearchNotebookLaboratory {
    * Clean up
    */
   async cleanup() {
-    // Save notebook state
-    this.notebook.save();
+    // Mutations save immediately; leaving the lab must not rewrite storage.
   }
 }
 
